@@ -1,0 +1,14 @@
+{
+ "run": "full_1",
+ "model": "subq-savant-1.4",
+ "attempt": 0,
+ "status": 200,
+ "headers_s": 15.308,
+ "request_id": "req_proxy_mxsou325_tdja8w",
+ "req_chars": 7075250,
+ "first_data_s": 40.303,
+ "first_content_s": 0,
+ "elapsed_s": 1800.313,
+ "usage": null,
+ "finish": null
+}

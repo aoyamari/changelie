@@ -1,0 +1,14 @@
+TASK: Find UNDOCUMENTED behavioral divergences between version A and version B of {pkg}.
+
+A divergence is a case where the same user project (test files, conftest.py files, ini options, command-line arguments) behaves differently under B than under A: different pass/fail outcome, different exit code, an error that did not happen before, a fixture/hook/option/conftest that is no longer found or loaded, a different collection result, etc. Focus on changes that look unintended (regressions) or that users would be surprised by.
+
+Rules:
+1. Trace actual code paths in BOTH versions. Prefer divergences that come from interactions between several changed files (fixtures, collection, config/conftest loading, parametrization, doctest, rootdir handling, plugins), not cosmetic changes.
+2. changelog_check: read the version B changelog section carefully. If the divergence is described there (even as an intended change, a known side effect, or a "possibly" caveat), write "documented: <issue number or quoted phrase>". If it is not in the changelog but the version B deprecations page describes it, write "deprecations-page-only: <quoted phrase>". Only write "undocumented" if no changelog entry describes this behavior. Do not report pure refactors, typing-only changes, message wording changes, deprecation warnings, or performance.
+3. tested_in_vB: true if version B's testing/ directory already contains a test asserting the NEW behavior of this exact scenario, else false.
+4. script: a standalone Python 3 program that EXITS 0 UNDER VERSION A and EXITS NON-ZERO UNDER VERSION B.
+   - It may import only `{imp}` (public names only) and the Python standard library. Never import `_pytest` or any private attribute.
+   - It must create every file it needs inside the current working directory (it runs in an empty temporary directory) using pathlib/textwrap.
+   - It must run pytest as a subprocess: subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider", ...], capture_output=True, text=True), and check the result with `assert` statements (exit code, "N passed" counts in stdout, etc.). Print the subprocess output before asserting.
+   - No network, no installing packages, finishes in under 60 seconds, deterministic.
+5. Return at most {maxp} probes, most confident first. Quality over quantity: each probe must be something you traced in the code, with evidence naming files and functions in A and B.

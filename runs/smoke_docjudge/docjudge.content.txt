@@ -1,0 +1,52 @@
+{
+  "items": [
+    {
+      "key": "G01",
+      "changelog_quote": "",
+      "deprecations_quote": "As of ``9.1``, :func:`pytest.importorskip` only captures :class:`ModuleNotFoundError` by default.",
+      "note": "The deprecations page documents the 9.1 default change to ModuleNotFoundError, so an ImportError now propagates."
+    },
+    {
+      "key": "G03",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "Related: the deprecations page's sync-test/async-fixture section records removal, but no quoted sentence states the unconditional 9.1 error."
+    },
+    {
+      "key": "G04",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "Related: changelog #13241 discusses the ParamSpec type hint for the callable overload, not runtime forwarding of match."
+    },
+    {
+      "key": "G05",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "No changelog or deprecations entry mentions removal of PytestRemovedIn9Warning."
+    },
+    {
+      "key": "G06",
+      "changelog_quote": "The trailing comma form now correctly behaves like the tuple form ``(\"arg\",)``, treating argvalues as a list of tuples to unpack.",
+      "deprecations_quote": "",
+      "note": "The changelog bug-fix entry directly states that trailing-comma string argnames now unpack single-element tuples."
+    },
+    {
+      "key": "G07",
+      "changelog_quote": "Fixed a regression in pytest 9.0 where :option:`--strict-markers` and :option:`--strict-config` specified through :confval:`addopts` were silently ignored.",
+      "deprecations_quote": "",
+      "note": "The changelog entry directly states that strict options in addopts are no longer ignored."
+    },
+    {
+      "key": "G08",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "Related: changelog #14004 describes Directory-based conftest parsing, but not the --pyargs fixture-visibility regression."
+    },
+    {
+      "key": "G09",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "No changelog or deprecations entry covers indirect parametrization of an already parametrized fixture."
+    }
+  ]
+}

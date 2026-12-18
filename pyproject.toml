@@ -1,0 +1,27 @@
+[project]
+name = "changelie"
+version = "0.1.0"
+description = "Finds behavior changes that a Python release's changelog does not mention: full-source, 4M-context diffing with SubQ Savant, checked by reproducer scripts in dual venvs."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "aoyamari", email = "91828307+aoyamari@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "griffe>=2.4.1",
+    "requests>=2.34.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[project.scripts]
+changelie = "changelie.cli:main"

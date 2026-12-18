@@ -1,0 +1,22 @@
+[p2_eval_full_r2 10:25:30] request warm (7,124,713 chars)
+[p2_eval_full_r2 10:25:44] done warm: {'name': 'warm', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1771110, 'cached': 1771008, 'output': 226, 'reasoning': 223, 'headers_s': 11.307, 'first_data_s': 11.308, 'first_content_s': 14.289, 'elapsed_s': 14.289, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_full_r2 10:25:46] request pass_A (7,127,552 chars)
+[p2_eval_full_r2 10:26:16] request pass_B (7,127,590 chars)
+[p2_eval_full_r2 10:36:29] done pass_B: {'name': 'pass_B', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1771781, 'cached': 1771776, 'output': 42792, 'reasoning': 40147, 'headers_s': 8.819, 'first_data_s': 8.819, 'first_content_s': 589.022, 'elapsed_s': 613.275, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_full_r2 10:44:43] done pass_A: {'name': 'pass_A', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1771775, 'cached': 1771648, 'output': 72955, 'reasoning': 70687, 'headers_s': 10.759, 'first_data_s': 10.759, 'first_content_s': 1110.313, 'elapsed_s': 1137.208, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_full_r2 10:44:51] A01   griffe_catchable           vB failure involves symbol(s) griffe reports as broken: ['PytestRemovedIn9Warning'] | removed-in-9-warning-class
+[p2_eval_full_r2 10:44:51] A02   divergence                  | rootdir-conftest-fixture-lost-with-pyargs
+[p2_eval_full_r2 10:44:51] A03   divergence                  | indirect-parametrize-on-parametrized-fixture
+[p2_eval_full_r2 10:44:51] A04   divergence                  | report-chars-option-conflict
+[p2_eval_full_r2 10:44:51] B01   divergence                  | importorskip_import_error
+[p2_eval_full_r2 10:44:51] B02   divergence                  | caplog_nonpropagating_logger
+[p2_eval_full_r2 10:44:51] B03   divergence                  | fixtures_per_test_direct_param
+[p2_eval_full_r2 10:44:51] B04   divergence                  | request_fixturenames_order
+[p2_eval_full_r2 10:44:51] B05   divergence                  | warns_function_form_match_forwarded
+[p2_eval_full_r2 10:44:51] B06   invalid                    does not pass on vA | mark_on_staticmethod
+[p2_eval_full_r2 10:44:53] request repair_1 (7,128,150 chars)
+[p2_eval_full_r2 10:45:11] done repair_1: {'name': 'repair_1', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1772049, 'cached': 1771008, 'output': 814, 'reasoning': 217, 'headers_s': 10.777, 'first_data_s': 10.777, 'first_content_s': 12.485, 'elapsed_s': 17.885, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_full_r2 10:45:13] B06r  same_behavior              passes on vB 3/3 | mark_on_staticmethod
+[p2_eval_full_r2 10:45:14] request docjudge (93,642 chars)
+[p2_eval_full_r2 10:46:01] done docjudge: {'name': 'docjudge', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 23340, 'cached': 0, 'output': 4308, 'reasoning': 3726, 'headers_s': 2.117, 'first_data_s': 2.117, 'first_content_s': 44.505, 'elapsed_s': 47.539, 'cut': False, 'finish': 'stop', 'stream_error': None}
+report: <repo>/runs/p2_eval_full_r2/report.md

@@ -1,0 +1,20 @@
+[p2_live_full 10:00:38] request warm (7,589,127 chars)
+[p2_live_full 10:01:31] done warm: {'name': 'warm', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1885692, 'cached': 0, 'output': 249, 'reasoning': 246, 'headers_s': 15.318, 'first_data_s': 47.806, 'first_content_s': 52.893, 'elapsed_s': 53.277, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_live_full 10:01:31] request pass_A (7,591,966 chars)
+[p2_live_full 10:02:01] request pass_B (7,592,004 chars)
+[p2_live_full 10:14:48] done pass_A: {'name': 'pass_A', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1886357, 'cached': 1885568, 'output': 53047, 'reasoning': 50381, 'headers_s': 8.964, 'first_data_s': 8.965, 'first_content_s': 768.241, 'elapsed_s': 796.536, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_live_full 10:24:10] done pass_B: {'name': 'pass_B', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1886363, 'cached': 1886208, 'output': 93141, 'reasoning': 89891, 'headers_s': 7.633, 'first_data_s': 7.633, 'first_content_s': 1291.064, 'elapsed_s': 1328.813, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_live_full 10:24:24] A01   divergence                  | keyword-selection-ignores-underscore-attributes
+[p2_live_full 10:24:24] A02   divergence                  | pytester-matchreport-drops-parametrized-segment
+[p2_live_full 10:24:24] A03   divergence                  | config-file-unsupported-format
+[p2_live_full 10:24:24] A04   divergence                  | mark-expression-validates-unknown-markers-in-strict-mode
+[p2_live_full 10:24:24] A05   divergence                  | custom-option-implicit-dest-conflict-crashes
+[p2_live_full 10:24:24] B01   divergence                  | last-failed-cache-nodeid-roundtrip
+[p2_live_full 10:24:24] B02   divergence                  | approx-eager-tolerance-validation
+[p2_live_full 10:24:24] B03   divergence                  | keyword-expression-ignores-private-function-attributes
+[p2_live_full 10:24:24] B04   divergence                  | metafunc-parametrize-keyword-only
+[p2_live_full 10:24:24] B05   divergence                  | console-output-style-invalid-value
+[p2_live_full 10:24:24] B06   divergence                  | pytester-matchreport-param-id
+[p2_live_full 10:24:24] request docjudge (109,769 chars)
+[p2_live_full 10:25:28] done docjudge: {'name': 'docjudge', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 27524, 'cached': 0, 'output': 6803, 'reasoning': 5939, 'headers_s': 1.753, 'first_data_s': 1.755, 'first_content_s': 58.35, 'elapsed_s': 63.527, 'cut': False, 'finish': 'stop', 'stream_error': None}
+report: <repo>/runs/p2_live_full/report.md

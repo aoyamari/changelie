@@ -1,0 +1,56 @@
+{
+ "unshare": true,
+ "results": {
+  "eval/ground_truth/oracle/oracle_14591.py": {
+   "vA": {
+    "rc": 0,
+    "secs": 0.56,
+    "stdout": "..                                                                       [100%]\n2 passed in 0.01s\n\n",
+    "stderr": ""
+   },
+   "vB": {
+    "rc": 1,
+    "secs": 0.59,
+    "stdout": "\n==================================== ERRORS ====================================\n_________________________ ERROR collecting test_fix.py _________________________\ntest_fix.py::test_indirect: duplicate parametrization of 'fixt'\n=========================== short test summary info ============================\nERROR test_fix.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.17s\n\n",
+    "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-9py3uo2h/probe.py\", line 19, in <module>\n    assert r.returncode == 0 and \"2 passed\" in r.stdout, \"expected 2 passed\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected 2 passed\n"
+   },
+   "exception": "AssertionError",
+   "verdict": "divergence",
+   "stable": true
+  },
+  "eval/ground_truth/oracle/oracle_14608.py": {
+   "vA": {
+    "rc": 0,
+    "secs": 0.47,
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0\nrootdir: <tmp>/probe-8_zkwf6v/work\ncollected 1 item\n\ntest_it.py .                                                             [100%]\n\n============================== 1 passed in 0.01s ===============================\n \n",
+    "stderr": ""
+   },
+   "vB": {
+    "rc": 1,
+    "secs": 0.4,
+    "stdout": " ERROR: usage: python -m pytest [options] [file_or_dir] [file_or_dir] [...]\npython -m pytest: error: unrecognized arguments: --db-url\n  inifile: None\n  rootdir: <tmp>/probe-98lnk1cg/work\n\n\n",
+    "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-98lnk1cg/probe.py\", line 14, in <module>\n    assert r.returncode == 0 and \"1 passed\" in r.stdout, \"expected exit 0, 1 passed\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected exit 0, 1 passed\n"
+   },
+   "exception": "AssertionError",
+   "verdict": "divergence",
+   "stable": true
+  },
+  "eval/ground_truth/oracle/oracle_14683.py": {
+   "vA": {
+    "rc": 0,
+    "secs": 0.89,
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.3/bin/python\nrootdir: <tmp>/probe-z017keh7/work/case1/xclim/testing\ncollecting ... collected 1 item\n\nxclim/testing/core/test_it.py::test_uses_rootdir PASSED                  [100%]\n\n============================== 1 passed in 0.03s ===============================\n\n============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0\nrootdir: <tmp>/probe-z017keh7/work/case2/xclim/testing\nconfigfile: conftest.py\ncollected 1 item\n\nxclim/testing/core/mod.py .                                              [100%]\n\n============================== 1 passed in 0.02s ===============================\n\n",
+    "stderr": ""
+   },
+   "vB": {
+    "rc": 1,
+    "secs": 0.88,
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.1.0, pluggy-1.7.0 -- <repo>/.venvs/venv-9.1.0/bin/python\nrootdir: <tmp>/probe-4lkjrp3c/work/case1/xclim/testing\ncollecting ... collected 1 item\n\nxclim/testing/core/test_it.py::test_uses_rootdir ERROR                   [100%]\n\n==================================== ERRORS ====================================\n_____________________ ERROR at setup of test_uses_rootdir ______________________\nfile <tmp>/probe-4lkjrp3c/work/case1/xclim/core/test_it.py, line 2\n  def test_uses_rootdir(rootdir_fixture):\nE       fixture 'rootdir_fixture' not found\n>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory\n>       use 'pytest --fixtures [testpath]' for help on them.\n\n<tmp>/probe-4lkjrp3c/work/case1/xclim/core/test_it.py:2\n=========================== short test summary info ============================\nERROR xclim/testing/core/test_it.py::test_uses_rootdir\n=============================== 1 error in 0.02s ===============================\n\n============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.1.0, pluggy-1.7.0\nrootdir: <tmp>/probe-4lkjrp3c/work/case2/xclim/testing\nconfigfile: conftest.py\ncollected 1 item\n\nxclim/testing/core/mod.py F                                              [100%]\n\n=================================== FAILURES ===================================\n______________________________ [doctest] mod.func ______________________________\n003 \n004     >>> my_var\nUNEXPECTED EXCEPTION: NameError(\"name 'my_var' is not defined\")\nTraceback (most recent call last):\n  File \"/usr/lib/python3.12/doctest.py\", line 1361, in __run\n    exec(compile(example.source, filename, \"single\",\n  File \"<doctest mod.func[0]>\", line 1, in <module>\nNameError: name 'my_var' is not defined\n<tmp>/probe-4lkjrp3c/work/case2/xclim/core/mod.py:4: UnexpectedException\n=========================== short test summary info ============================\nFAILED xclim/testing/core/mod.py::mod.func\n============================== 1 failed in 0.02s ===============================\n\n",
+    "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-4lkjrp3c/probe.py\", line 40, in <module>\n    assert \"test_uses_rootdir PASSED\" in r1.stdout and \"1 passed\" in r1.stdout, \"case1: rootdir fixture not visible\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: case1: rootdir fixture not visible\n"
+   },
+   "exception": "AssertionError",
+   "verdict": "divergence",
+   "stable": true
+  }
+ }
+}

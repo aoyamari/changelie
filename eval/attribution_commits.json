@@ -1,0 +1,26 @@
+{
+ "oracle_14591": {
+  "c-2952caf8fp1": 1,
+  "c-2952caf8f": 0,
+  "c-ef052d0bcp1": 0,
+  "c-ef052d0bc": 0
+ },
+ "oracle_14683": {
+  "c-2952caf8fp1": 1,
+  "c-2952caf8f": 1,
+  "c-ef052d0bcp1": 1,
+  "c-ef052d0bc": 0
+ },
+ "full_p09": {
+  "c-2952caf8fp1": 1,
+  "c-2952caf8f": 0,
+  "c-ef052d0bcp1": 0,
+  "c-ef052d0bc": 0
+ },
+ "full_p08": {
+  "c-2952caf8fp1": 1,
+  "c-2952caf8f": 1,
+  "c-ef052d0bcp1": 1,
+  "c-ef052d0bc": 0
+ }
+}

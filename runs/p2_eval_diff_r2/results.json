@@ -1,0 +1,1849 @@
+{
+ "name": "p2_eval_diff_r2",
+ "pkg": "pytest",
+ "va": "9.0.3",
+ "vb": "9.1.0",
+ "mode": "diff-only",
+ "max_per_pass": 6,
+ "effort": "low",
+ "unshare": true,
+ "started": "2026-12-18 09:53:57 UTC",
+ "leak_patterns": [
+  "\\b9\\.1\\.1\\b",
+  "\\b9\\.2\\.0\\b",
+  "\\b14591\\b",
+  "\\b14608\\b",
+  "\\b14683\\b",
+  "\\b14942\\b"
+ ],
+ "griffe": {
+  "n_breaking": 1,
+  "breaks": [
+   {
+    "kind": "Public object was removed",
+    "obj": "pytest.PytestRemovedIn9Warning",
+    "explain": "\u001b[1m.venvs/venv-9.0.3/lib/python3.12/site-packages/pytest/__init__.py\u001b[0m:86: PytestRemovedIn9Warning: \u001b[33mPublic object was removed\u001b[39m"
+   }
+  ],
+  "symbols": [
+   "PytestRemovedIn9Warning"
+  ]
+ },
+ "requests": [
+  {
+   "name": "pass_B",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 160510,
+   "cached": 160384,
+   "output": 53984,
+   "reasoning": 51257,
+   "headers_s": 3.129,
+   "first_data_s": 3.129,
+   "first_content_s": 825.526,
+   "elapsed_s": 857.384,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  },
+  {
+   "name": "pass_A",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 160504,
+   "cached": 160384,
+   "output": 64431,
+   "reasoning": 61480,
+   "headers_s": 4.198,
+   "first_data_s": 4.2,
+   "first_content_s": 991.458,
+   "elapsed_s": 1023.006,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  },
+  {
+   "name": "repair_1",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 161084,
+   "cached": 159744,
+   "output": 9200,
+   "reasoning": 8186,
+   "headers_s": 2.639,
+   "first_data_s": 2.639,
+   "first_content_s": 133.637,
+   "elapsed_s": 144.113,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  },
+  {
+   "name": "docjudge",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 24886,
+   "cached": 17920,
+   "output": 4983,
+   "reasoning": 4012,
+   "headers_s": 0.321,
+   "first_data_s": 0.321,
+   "first_content_s": 62.021,
+   "elapsed_s": 77.038,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  }
+ ],
+ "n_raw": {
+  "B": 6,
+  "A": 6
+ },
+ "dedup_dropped": [],
+ "repair": {
+  "attempted": [
+   "A02",
+   "A05"
+  ],
+  "requests": 1,
+  "returned": 2,
+  "rescued": [
+   "A02r",
+   "A05r"
+  ]
+ },
+ "eval": {
+  "target_hits": {
+   "#14591": [],
+   "#14608": [],
+   "#14683": []
+  },
+  "recall": 0,
+  "n_targets": 3
+ },
+ "probes": [
+  {
+   "changelog_check": "deprecations-page-only: \"pytest.importorskip default behavior regarding ImportError\" (marked .. versionremoved:: 9.1)",
+   "claim_vA": "pytest.importorskip(mod) catches any ImportError raised while importing the module: the test is skipped (with a PytestDeprecationWarning when the error is not ModuleNotFoundError).",
+   "claim_vB": "pytest.importorskip(mod) only catches ModuleNotFoundError by default; an ImportError raised during import propagates and fails the test unless exc_type=ImportError is passed.",
+   "evidence": "A: src/_pytest/outcomes.py::importorskip -- when exc_type is None it sets exc_type = ImportError and builds a PytestDeprecationWarning for non-ModuleNotFoundError. B: same function sets exc_type = ModuleNotFoundError and drops the warning path. Changelog for 9.1 does not list this, but the deprecations page has the import-or-skip-import-error entry.",
+   "id": "importorskip-default-exc-type",
+   "public_api": "pytest.importorskip",
+   "script": "import os\nimport subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"mymod.py\").write_text(\"raise ImportError('boom')\", encoding=\"utf-8\")\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        def test_it():\n            pytest.importorskip(\"mymod\")\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\nresult = run(\"-q\")\nassert result.returncode == 0, result.returncode",
+   "tested_in_vB": true,
+   "key": "A01",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.08,
+     "stdout": "STDOUT: s                                                                        [100%]\n=============================== warnings summary ===============================\ntest_it.py::test_it\n  <tmp>/probe-z9kjcxc8/work/test_it.py:5: PytestDeprecationWarning: \n  Module 'mymod' was found, but when imported by pytest it raised:\n      ImportError('boom')\n  In pytest 9.1 this warning will become an error by default.\n  You can fix the underlying problem, or alternatively overwrite this behavior and silence this warning by passing exc_type=ImportError explicitly.\n  See https://docs.pytest.org/en/stable/deprecations.html#pytest-importorskip-default-behavior-regarding-importerror\n    pytest.importorskip(\"mymod\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 skipped, 1 warning in 0.02s\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.78,
+     "stdout": "STDOUT: F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________________ test_it ____________________________________\n\n    def test_it():\n>       pytest.importorskip(\"mymod\")\n\ntest_it.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<frozen importlib._bootstrap>:1387: in _gcd_import\n    ???\n<frozen importlib._bootstrap>:1360: in _find_and_load\n    ???\n<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked\n    ???\n<frozen importlib._bootstrap>:935: in _load_unlocked\n    ???\n<frozen importlib._bootstrap_external>:995: in exec_module\n    ???\n<frozen importlib._bootstrap>:488: in _call_with_frames_removed\n    ???\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n>   raise ImportError('boom')\nE   ImportError: boom\n\nmymod.py:1: ImportError\n=========================== short test summary info ============================\nFAILED test_it.py::test_it - ImportError: boom\n1 failed in 0.03s\n\nSTDERR: \n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-stscdwbs/probe.py\", line 35, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "As of ``9.1``, :func:`pytest.importorskip` only captures :class:`ModuleNotFoundError` by default.",
+    "deprecations_quote_verified": true,
+    "note": "The deprecations page documents that importorskip no longer skips on a plain ImportError unless exc_type=ImportError is passed; the changelog has no entry for it.",
+    "judged": true
+   },
+   "tier": "changelog_gap_in_deprecations",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "Config._checkversion reads the raw ini mapping (_inicfg), so an override supplied only through -o (e.g. -o minversion=999) is ignored and the run proceeds normally.",
+   "claim_vB": "Config._checkversion calls getini('minversion'), which resolves -o overrides, so -o minversion=999 is enforced and raises UsageError (exit code 4).",
+   "evidence": "A: src/_pytest/config/__init__.py::Config._checkversion does `minver_ini_value = self._inicfg.get(\"minversion\", None)`. B: the same function does `minver = self.getini(\"minversion\")`; getini consults _get_override_ini_value, which reads the -o values collected in _override_ini. No changelog entry covers this side effect.",
+   "id": "minversion-cli-override",
+   "public_api": "pytest -o / Config.getini / minversion",
+   "script": "import os\nimport subprocess\nimport sys\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"test_ok.py\").write_text(\"def test_ok(): pass\", encoding=\"utf-8\")\nresult = run(\"-q\", \"-o\", \"minversion=999\")\nassert result.returncode == 0, result.returncode",
+   "tested_in_vB": false,
+   "key": "A02",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 1,
+     "secs": 0.69,
+     "stdout": "STDOUT: \nSTDERR: ERROR: None: 'minversion' requires pytest-999, actual pytest-9.0.3'\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-kpowwc43/probe.py\", line 23, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4\n"
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.69,
+     "stdout": "STDOUT: \nSTDERR: ERROR: None: 'minversion' requires pytest-999, actual pytest-9.1.0'\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-_4d55a3s/probe.py\", line 23, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4\n"
+    },
+    "vA_pass": "0/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     1,
+     1,
+     1
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "verdict": "invalid",
+    "reason": "does not pass on vA"
+   }
+  },
+  {
+   "changelog_check": "deprecations-page-only: \"Applying a mark to a fixture function\" (marked deprecated 7.4, versionremoved:: 9.0)",
+   "claim_vA": "Applying a mark to a fixture function only emits a PytestRemovedIn9Warning (MARKED_FIXTURE); collection continues and the test suite runs.",
+   "claim_vB": "Applying a mark to a fixture function raises pytest.fail.Exception ('Marks cannot be applied to fixtures') during collection, so the run aborts with a collection error.",
+   "evidence": "A: src/_pytest/mark/structures.py::store_mark and src/_pytest/fixtures.py::FixtureFunctionMarker.__call__ both warn MARKED_FIXTURE. B: store_mark and FixtureFunctionMarker.__call__ call fail('Marks cannot be applied to fixtures.') instead.",
+   "id": "marks-on-fixtures-error",
+   "public_api": "pytest.mark applied to @pytest.fixture",
+   "script": "import os\nimport subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"test_marks.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        @pytest.mark.usefixtures(\"tmp_path\")\n        @pytest.fixture\n        def foo():\n            return 1\n\n        def test_it(foo):\n            assert foo == 1\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\nresult = run(\"-q\", \"-W\", \"default::DeprecationWarning\")\nassert result.returncode == 0, result.returncode",
+   "tested_in_vB": true,
+   "key": "A03",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.75,
+     "stdout": "STDOUT: .                                                                        [100%]\n=============================== warnings summary ===============================\ntest_marks.py:4\n  <tmp>/probe-d2hzbq48/work/test_marks.py:4: PytestRemovedIn9Warning: Marks applied to fixtures have no effect\n  See docs: https://docs.pytest.org/en/stable/deprecations.html#applying-a-mark-to-a-fixture-function\n    @pytest.mark.usefixtures(\"tmp_path\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.01s\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.89,
+     "stdout": "STDOUT: \n==================================== ERRORS ====================================\n________________________ ERROR collecting test_marks.py ________________________\ntest_marks.py:4: in <module>\n    @pytest.mark.usefixtures(\"tmp_path\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/mark/structures.py:416: in __call__\n    store_mark(unwrapped_func, self.mark)\n<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/mark/structures.py:492: in store_mark\n    fail(\nE   Failed: Marks cannot be applied to fixtures.\nE   See docs: https://docs.pytest.org/en/stable/deprecations.html#applying-a-mark-to-a-fixture-function\n=========================== short test summary info ============================\nERROR test_marks.py - Failed: Marks cannot be applied to fixtures.\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.19s\n\nSTDERR: \n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-b51ashde/probe.py\", line 39, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "Now pytest will issue a warning when it encounters this problem, and will raise an error in the future versions.",
+    "deprecations_quote_verified": true,
+    "note": "The deprecations section on applying a mark to a fixture function is marked versionremoved 9.0 and announces the error, which now aborts collection.",
+    "judged": true
+   },
+   "tier": "changelog_gap_in_deprecations",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "pytest.warns(expected, func, match=...) consumes match as a keyword-only argument of warns; it is silently ignored and func is called with no extra arguments.",
+   "claim_vB": "pytest.warns(expected, func, match=...) only pops match in the context-manager branch; in the callable branch match stays in **kwargs and is forwarded to func, so a func that does not accept it raises TypeError.",
+   "evidence": "A: src/_pytest/recwarn.py::warns signature `def warns(expected_warning=Warning, *args, match=None, **kwargs)` and the callable branch calls `func(*args[1:], **kwargs)`. B: signature `def warns(expected_warning=Warning, func=None, *args, **kwargs)` pops match only under `if func is None and not args`, otherwise calls `func(*args, **kwargs)`.",
+   "id": "warns-callable-match-forwarded",
+   "public_api": "pytest.warns",
+   "script": "import os\nimport subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"test_warns.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import warnings\n        import pytest\n\n        def test_warns_callable_with_match():\n            pytest.warns(\n                RuntimeWarning,\n                lambda: warnings.warn(\"hi\", RuntimeWarning),\n                match=\"hi\",\n            )\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\nresult = run(\"-q\")\nassert result.returncode == 0, result.returncode",
+   "tested_in_vB": false,
+   "key": "A04",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.66,
+     "stdout": "STDOUT: .                                                                        [100%]\n1 passed in 0.01s\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.7,
+     "stdout": "STDOUT: F                                                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_warns_callable_with_match ________________________\n\nE   TypeError: test_warns_callable_with_match.<locals>.<lambda>() got an unexpected keyword argument 'match'\nAll traceback entries are hidden. Pass `--full-trace` to see hidden and internal frames.\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_warns_callable_with_match():\n>       pytest.warns(\n            RuntimeWarning,\n            lambda: warnings.warn(\"hi\", RuntimeWarning),\n            match=\"hi\",\n        )\nE       Failed: DID NOT WARN. No warnings of type (<class 'RuntimeWarning'>,) were emitted.\nE        Emitted warnings: [].\n\ntest_warns.py:6: Failed\n=========================== short test summary info ============================\nFAILED test_warns.py::test_warns_callable_with_match - Failed: DID NOT WARN. ...\n1 failed in 0.02s\n\nSTDERR: \n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-ztq8qrv3/probe.py\", line 39, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #13241 reworked the pytest.warns/raises signatures with ParamSpec, but no entry states that match is now forwarded to the callable in the func form.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "undocumented (9.1 changelog only mentions that -V now displays the version, #14381)",
+   "claim_vA": "The early --version shortcut triggers when the literal string --version appears exactly once, so `pytest --version -V` short-circuits, prints the version and exits 0 without loading conftest files.",
+   "claim_vB": "The early shortcut counts both --version and -V, so `pytest --version -V` counts as two and does NOT short-circuit; normal startup (including conftest loading) happens.",
+   "evidence": "A: src/_pytest/config/__init__.py::main checks `new_args.count(\"--version\") == 1`. B: _main checks `(new_args.count(\"--version\") + new_args.count(\"-V\")) == 1`.",
+   "id": "version-mixed-early-exit",
+   "public_api": "pytest CLI (--version / -V)",
+   "script": "import os\nimport subprocess\nimport sys\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"conftest.py\").write_text(\"raise RuntimeError('conftest boom')\", encoding=\"utf-8\")\nresult = run(\"--version\", \"-V\")\nassert result.returncode == 0, result.returncode",
+   "tested_in_vB": false,
+   "key": "A05",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.58,
+     "stdout": "STDOUT: pytest 9.0.3\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 0,
+     "secs": 0.54,
+     "stdout": "STDOUT: This is pytest version 9.1.0, imported from <repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/pytest/__init__.py\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "0/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     0,
+     0,
+     0
+    ],
+    "verdict": "same_behavior",
+    "reason": "passes on vB 3/3"
+   }
+  },
+  {
+   "changelog_check": "documented: #14442",
+   "claim_vA": "--strict-markers supplied through addopts is silently ignored: an unregistered marker only produces a warning and the run succeeds.",
+   "claim_vB": "Overrides from addopts are applied to the ini mapping after the addopts expansion, so --strict-markers in addopts is honored and an unregistered marker makes the run fail.",
+   "evidence": "A: src/_pytest/config/__init__.py::Config._preparse sets _override_ini from the parse done before addopts is expanded; --strict-markers is implemented via OverrideIniAction so its addopts value was lost. B: _preparse now runs `self._inicfg.update(parse_override_ini(self.known_args_namespace.override_ini))` when addopts is set.",
+   "id": "strict-markers-via-addopts",
+   "public_api": "pytest --strict-markers / addopts",
+   "script": "import os\nimport subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"pytest.ini\").write_text(\n    \"\"\"\n[pytest]\naddopts = --strict-markers\n\"\"\",\n    encoding=\"utf-8\",\n)\nPath(\"test_s.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        @pytest.mark.unregistered_marker_xyz\n        def test_a():\n            pass\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\nresult = run(\"-q\")\nassert result.returncode == 0, result.returncode",
+   "tested_in_vB": true,
+   "key": "A06",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.82,
+     "stdout": "STDOUT: .                                                                        [100%]\n=============================== warnings summary ===============================\ntest_s.py:4\n  <tmp>/probe-fltqj_qj/work/test_s.py:4: PytestUnknownMarkWarning: Unknown pytest.mark.unregistered_marker_xyz - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html\n    @pytest.mark.unregistered_marker_xyz\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.02s\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.8,
+     "stdout": "STDOUT: \n==================================== ERRORS ====================================\n__________________________ ERROR collecting test_s.py __________________________\n'unregistered_marker_xyz' not found in `markers` configuration option\n=========================== short test summary info ============================\nERROR test_s.py - Failed: 'unregistered_marker_xyz' not found in `markers` co...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.27s\n\nSTDERR: \n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-b6lecglp/probe.py\", line 42, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "Fixed a regression in pytest 9.0 where :option:`--strict-markers` and :option:`--strict-config` specified through :confval:`addopts` were silently ignored.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "Strict options supplied through addopts are now honored, so an unregistered marker fails the run.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "deprecations-page-only: \"pytest.importorskip default behavior regarding ImportError\" (.. versionremoved:: 9.1)",
+   "claim_vA": "pytest.importorskip('mod') skips the test (exit 0) when the module is importable but raises a plain ImportError during import, emitting only a PytestDeprecationWarning.",
+   "claim_vB": "pytest.importorskip('mod') only skips on ModuleNotFoundError by default; a plain ImportError raised while importing the module propagates and fails the test (exit non-zero).",
+   "evidence": "A: src/_pytest/outcomes.py importorskip sets exc_type=ImportError when exc_type is None and only builds a PytestDeprecationWarning for non-ModuleNotFoundError ImportError; then raises Skipped. B: same function sets exc_type=ModuleNotFoundError when exc_type is None and imports with importlib.import_module; an ImportError that is not ModuleNotFoundError escapes the except clause.",
+   "id": "importorskip-import-error-propagates",
+   "public_api": "pytest.importorskip",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath(\"broken_mod.py\").write_text(\"raise ImportError('dependency is broken')\\n\", encoding=\"utf-8\")\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        def test_it():\n            pytest.importorskip(\"broken_mod\")\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, f\"expected success, got {result.returncode}\"\n",
+   "tested_in_vB": true,
+   "key": "B01",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.77,
+     "stdout": "s                                                                        [100%]\n=============================== warnings summary ===============================\ntest_it.py::test_it\n  <tmp>/probe-icy2sjog/work/test_it.py:5: PytestDeprecationWarning: \n  Module 'broken_mod' was found, but when imported by pytest it raised:\n      ImportError('dependency is broken')\n  In pytest 9.1 this warning will become an error by default.\n  You can fix the underlying problem, or alternatively overwrite this behavior and silence this warning by passing exc_type=ImportError explicitly.\n  See https://docs.pytest.org/en/stable/deprecations.html#pytest-importorskip-default-behavior-regarding-importerror\n    pytest.importorskip(\"broken_mod\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 skipped, 1 warning in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.65,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________________ test_it ____________________________________\n\n    def test_it():\n>       pytest.importorskip(\"broken_mod\")\n\ntest_it.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<frozen importlib._bootstrap>:1387: in _gcd_import\n    ???\n<frozen importlib._bootstrap>:1360: in _find_and_load\n    ???\n<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked\n    ???\n<frozen importlib._bootstrap>:935: in _load_unlocked\n    ???\n<frozen importlib._bootstrap_external>:995: in exec_module\n    ???\n<frozen importlib._bootstrap>:488: in _call_with_frames_removed\n    ???\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n>   raise ImportError('dependency is broken')\nE   ImportError: dependency is broken\n\nbroken_mod.py:1: ImportError\n=========================== short test summary info ============================\nFAILED test_it.py::test_it - ImportError: dependency is broken\n1 failed in 0.05s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-z1q9lq9q/probe.py\", line 26, in <module>\n    assert result.returncode == 0, f\"expected success, got {result.returncode}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected success, got 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "As of ``9.1``, :func:`pytest.importorskip` only captures :class:`ModuleNotFoundError` by default.",
+    "deprecations_quote_verified": true,
+    "note": "A plain ImportError raised during import now propagates and fails the test instead of skipping it.",
+    "judged": true
+   },
+   "tier": "changelog_gap_in_deprecations",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "deprecations-page-only: \"Applying a mark to a fixture function\" (.. versionremoved:: 9.0)",
+   "claim_vA": "Applying a mark to a fixture (e.g. @pytest.mark.usefixtures under @pytest.fixture) only emits a PytestRemovedIn9Warning; with -W default the fixture is created and the test passes (exit 0).",
+   "claim_vB": "Applying a mark to a fixture raises fail('Marks cannot be applied to fixtures') at decoration time, so the module fails to import and the run exits non-zero.",
+   "evidence": "A: src/_pytest/mark/structures.py store_mark warns MARKED_FIXTURE, and src/_pytest/fixtures.py FixtureFunctionMarker.__call__ warns when the function has pytestmark. B: both places call fail('Marks cannot be applied to fixtures') instead of warning.",
+   "id": "mark-on-fixture-is-hard-error",
+   "public_api": "pytest.fixture / pytest.mark",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        @pytest.fixture\n        @pytest.mark.usefixtures(\"tmp_path\")\n        def foo():\n            return 1\n\n        def test_it(foo):\n            assert foo == 1\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\", \"-W\", \"default\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, f\"expected success, got {result.returncode}\"\n",
+   "tested_in_vB": true,
+   "key": "B02",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.72,
+     "stdout": ".                                                                        [100%]\n=============================== warnings summary ===============================\n../../../../../subq-contextmax/changelie/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/fixtures.py:1399\n  <repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/fixtures.py:1399: PytestRemovedIn9Warning: Marks applied to fixtures have no effect\n  See docs: https://docs.pytest.org/en/stable/deprecations.html#applying-a-mark-to-a-fixture-function\n    return fixture_marker(fixture_function)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.92,
+     "stdout": "\n==================================== ERRORS ====================================\n_________________________ ERROR collecting test_it.py __________________________\ntest_it.py:4: in <module>\n    @pytest.fixture\n     ^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/fixtures.py:1527: in fixture\n    return fixture_marker(fixture_function)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/fixtures.py:1364: in __call__\n    fail(\nE   Failed: Marks cannot be applied to fixtures.\nE   See docs: https://docs.pytest.org/en/stable/deprecations.html#applying-a-mark-to-a-fixture-function\n=========================== short test summary info ============================\nERROR test_it.py - Failed: Marks cannot be applied to fixtures.\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.23s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-d7hpfnqe/probe.py\", line 30, in <module>\n    assert result.returncode == 0, f\"expected success, got {result.returncode}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected success, got 2\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "Now pytest will issue a warning when it encounters this problem, and will raise an error in the future versions.",
+    "deprecations_quote_verified": true,
+    "note": "The fixture mark now raises an error at decoration time, so the module fails to import.",
+    "judged": true
+   },
+   "tier": "changelog_gap_in_deprecations",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "pytest.warns(ExpectedWarning, func, match=...) ignores match for the callable form: match is consumed by warns() and func is called with no arguments, so the test passes (exit 0).",
+   "claim_vB": "match is only consumed in the context-manager form; in the callable form it stays in **kwargs and is forwarded to func, so func(match=...) raises TypeError and the test fails (exit non-zero).",
+   "evidence": "A: src/_pytest/recwarn.py warns(expected_warning, *args, match=None, **kwargs) has match as keyword-only; the callable branch does `func = args[0]` and `func(*args[1:], **kwargs)` while constructing WarningsChecker without match. B: same function has `func` as a parameter, pops match from kwargs only inside `if func is None and not args:`, and the callable branch does `func(*args, **kwargs)`.",
+   "id": "warns-callable-form-forwards-match",
+   "public_api": "pytest.warns",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import warnings\n        import pytest\n\n        def emit():\n            warnings.warn(\"hello\", UserWarning)\n\n        def test_it():\n            pytest.warns(UserWarning, emit, match=\"hello\")\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, f\"expected success, got {result.returncode}\"\n",
+   "tested_in_vB": false,
+   "key": "B03",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.14,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.02s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.84,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________________ test_it ____________________________________\n\nE   TypeError: emit() got an unexpected keyword argument 'match'\nAll traceback entries are hidden. Pass `--full-trace` to see hidden and internal frames.\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_it():\n>       pytest.warns(UserWarning, emit, match=\"hello\")\nE       Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) were emitted.\nE        Emitted warnings: [].\n\ntest_it.py:9: Failed\n=========================== short test summary info ============================\nFAILED test_it.py::test_it - Failed: DID NOT WARN. No warnings of type (<clas...\n1 failed in 0.03s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-3sgf9xyb/probe.py\", line 29, in <module>\n    assert result.returncode == 0, f\"expected success, got {result.returncode}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected success, got 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #13241 changed the warns/raises signatures, but no entry states that match stays in kwargs and is forwarded to the callable form of pytest.warns.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "For test(b, request) where fixture b depends on a, request.fixturenames is [\"b\", \"request\", \"a\"]: getfixtureclosure starts from all initial names and appends dependencies at the end.",
+   "claim_vB": "Same test yields request.fixturenames == [\"b\", \"a\", \"request\"]: the closure is a DFS over dependencies, so a is visited before the later initial name request.",
+   "evidence": "A: src/_pytest/fixtures.py FixtureManager.getfixtureclosure sets `fixturenames_closure = list(initialnames)` and process_argname() appends dependencies to that list. B: getfixtureclosure is built on traverse_fixture_closure(), a generator that yields each argname and immediately recurses into its dependencies. The updated testing/example_scripts/fixtures/test_getfixturevalue_dynamic.py asserts the new order.",
+   "id": "fixturenames-closure-order",
+   "public_api": "pytest.FixtureRequest.fixturenames",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        @pytest.fixture\n        def a():\n            pass\n\n        @pytest.fixture\n        def b(a):\n            pass\n\n        def test_it(b, request):\n            assert request.fixturenames == [\"b\", \"request\", \"a\"]\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, f\"expected success, got {result.returncode}\"\n",
+   "tested_in_vB": true,
+   "key": "B04",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.61,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.8,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________________ test_it ____________________________________\n\nb = None, request = <FixtureRequest for <Function test_it>>\n\n    def test_it(b, request):\n>       assert request.fixturenames == [\"b\", \"request\", \"a\"]\nE       AssertionError: assert ['b', 'a', 'request'] == ['b', 'request', 'a']\nE         \nE         At index 1 diff: 'a' != 'request'\nE         Use -v to get more diff\n\ntest_it.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED test_it.py::test_it - AssertionError: assert ['b', 'a', 'request'] == ...\n1 failed in 0.05s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-i37dlyvk/probe.py\", line 33, in <module>\n    assert result.returncode == 0, f\"expected success, got {result.returncode}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected success, got 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14248 and #14513 reworked fixture closure and override order, but no entry states that request.fixturenames is now ordered by a DFS over dependencies.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "deprecations-page-only: \"sync test depending on async fixture\" (.. versionremoved:: 9.0)",
+   "claim_vA": "A synchronous test requesting an async fixture only gets a PytestRemovedIn9Warning; with -W default the coroutine is cached as the fixture value and the test passes (exit 0).",
+   "claim_vB": "The same test fails during setup: call_fixture_func calls fail(..., pytrace=False) for an async fixture in a sync test, so the run exits non-zero.",
+   "evidence": "A: src/_pytest/fixtures.py call_fixture_func warns PytestRemovedIn9Warning when is_async_function(fixturefunc). B: the same branch calls fail(\"'...' requested an async fixture ..., with no plugin or hook that handled it. This is an error, as pytest does not natively support it.\", pytrace=False).",
+   "id": "sync-test-async-fixture-is-error",
+   "public_api": "pytest.fixture (async fixture requested by sync test)",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        @pytest.fixture\n        async def fix():\n            return 1\n\n        def test_it(fix):\n            pass\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\", \"-W\", \"default\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, f\"expected success, got {result.returncode}\"\n",
+   "tested_in_vB": true,
+   "key": "B05",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.75,
+     "stdout": ".                                                                        [100%]\n=============================== warnings summary ===============================\ntest_it.py::test_it\n  <repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/fixtures.py:1188: PytestRemovedIn9Warning: 'test_it' requested an async fixture 'fix', with no plugin or hook that handled it. This is usually an error, as pytest does not natively support it. This will turn into an error in pytest 9.\n  See: https://docs.pytest.org/en/stable/deprecations.html#sync-test-depending-on-async-fixture\n    warnings.warn(\n\ntest_it.py::test_it\n  <repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/runner.py:147: RuntimeWarning: coroutine 'fix' was never awaited\n    item.funcargs = None  # type: ignore[attr-defined]\n  Enable tracemalloc to get traceback where the object was allocated.\n  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 2 warnings in 0.02s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.88,
+     "stdout": "E                                                                        [100%]\n==================================== ERRORS ====================================\n__________________________ ERROR at setup of test_it ___________________________\n'test_it' requested an async fixture 'fix', with no plugin or hook that handled it. This is an error, as pytest does not natively support it.\nSee: https://docs.pytest.org/en/stable/deprecations.html#sync-test-depending-on-async-fixture\n=========================== short test summary info ============================\nERROR test_it.py::test_it - Failed: 'test_it' requested an async fixture 'fix...\n1 error in 0.01s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-p5r744hm/probe.py\", line 29, in <module>\n    assert result.returncode == 0, f\"expected success, got {result.returncode}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected success, got 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The deprecations section 'sync test depending on async fixture' (versionremoved 9.0) explains the removal, but no sentence there states the new setup error for a sync test requesting an async fixture.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "pytest.PytestRemovedIn9Warning exists as a public warning class, so a test that catches it with pytest.warns passes (exit 0).",
+   "claim_vB": "The class was removed from _pytest.warning_types and from pytest's namespace/__all__, so referencing pytest.PytestRemovedIn9Warning raises AttributeError at import (exit non-zero).",
+   "evidence": "A: src/_pytest/warning_types.py defines PytestRemovedIn9Warning and src/pytest/__init__.py imports/exports it. B: both the class and the export are deleted (the warnings plugin now only references PytestRemovedIn10Warning, commented out in src/_pytest/warnings.py).",
+   "id": "pytest-removed-in-9-warning-removed",
+   "public_api": "pytest.PytestRemovedIn9Warning",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import warnings\n        import pytest\n\n        def test_it():\n            with pytest.warns(pytest.PytestRemovedIn9Warning):\n                warnings.warn(pytest.PytestRemovedIn9Warning(\"hello\"))\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, f\"expected success, got {result.returncode}\"\n",
+   "tested_in_vB": false,
+   "key": "B06",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.97,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.81,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________________ test_it ____________________________________\n\n    def test_it():\n>       with pytest.warns(pytest.PytestRemovedIn9Warning):\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: module 'pytest' has no attribute 'PytestRemovedIn9Warning'. Did you mean: 'PytestRemovedIn10Warning'?\n\ntest_it.py:6: AttributeError\n=========================== short test summary info ============================\nFAILED test_it.py::test_it - AttributeError: module 'pytest' has no attribute...\n1 failed in 0.03s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-4n2n1d92/probe.py\", line 27, in <module>\n    assert result.returncode == 0, f\"expected success, got {result.returncode}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected success, got 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "griffe_catchable",
+    "griffe_symbols": [
+     "PytestRemovedIn9Warning"
+    ],
+    "reason": "vB failure involves symbol(s) griffe reports as broken: ['PytestRemovedIn9Warning']"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "Neither the changelog nor the deprecations page mentions the removal of the public pytest.PytestRemovedIn9Warning class.",
+    "judged": true
+   },
+   "tier": "griffe_catchable",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  }
+ ],
+ "repaired": [
+  {
+   "changelog_check": "Related to #14442, which documents that addopts-supplied -o overrides were ignored in 9.0; minversion itself is not named explicitly.",
+   "claim_vA": "With `addopts = -o minversion=999`, the override is parsed only after _inicfg has been established and is not fed back into _inicfg, so Config._checkversion does not see minversion=999 and the run proceeds normally.",
+   "claim_vB": "The override_ini values produced while parsing addopts are merged into _inicfg, and Config._checkversion calls getini('minversion'), so `addopts = -o minversion=999` raises UsageError and pytest exits with code 4.",
+   "evidence": "The config diff shows the new block `if addopts: if overrides := parse_override_ini(...): self._inicfg.update(overrides)`, and _checkversion changed from reading `_inicfg.get('minversion')` to `getini('minversion')`. A direct `-o minversion=999` is already enforced in both versions, so the probe must put the override in addopts.",
+   "id": "minversion-cli-override",
+   "public_api": "pytest -o / addopts / Config.getini / minversion",
+   "script": "import os\nimport subprocess\nimport sys\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"pytest.ini\").write_text(\"[pytest]\\naddopts = -o minversion=999\\n\", encoding=\"utf-8\")\nPath(\"test_ok.py\").write_text(\"def test_ok():\\n    assert True\\n\", encoding=\"utf-8\")\n\nresult = run(\"-q\")\nassert result.returncode == 0, result.returncode\n",
+   "tested_in_vB": true,
+   "key": "A02r",
+   "pass": "A",
+   "repair_of": "A02",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.5,
+     "stdout": "STDOUT: .                                                                        [100%]\n1 passed in 0.01s\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.45,
+     "stdout": "STDOUT: \nSTDERR: ERROR: <tmp>/probe-bkw4f3r_/work/pytest.ini: 'minversion' requires pytest-999, actual pytest-9.1.0'\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-bkw4f3r_/probe.py\", line 25, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14442 fixed addopts-supplied strict options being ignored, but no entry states that -o overrides from addopts (e.g. minversion) are now merged into the ini config and can abort the run with UsageError.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "#14381 covers the -V short form and #1764 covers argparse program names, but the mixed `--version -V` output form is not explicitly documented.",
+   "claim_vA": "For `pytest --version -V`, the early shortcut counts exactly one literal `--version`, short-circuits, and prints only `pytest <version>`.",
+   "claim_vB": "The early shortcut counts both `--version` and `-V`, so the mixed invocation no longer short-circuits; the normal version handling prints the verbose `This is pytest version ..., imported from ...` line instead. It still exits 0 before conftest loading.",
+   "evidence": "Observed vA stdout: `pytest 9.0.3`. Observed vB stdout: `This is pytest version 9.1.0, imported from ...`. Both exited 0 even with a conftest that raises, so the divergence is the printed version format, not conftest loading.",
+   "id": "version-mixed-early-exit",
+   "public_api": "pytest CLI (--version / -V)",
+   "script": "import os\nimport subprocess\nimport sys\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nresult = run(\"--version\", \"-V\")\nassert result.returncode == 0, result.returncode\nassert result.stdout.startswith(\"pytest \"), result.stdout\nassert \"This is pytest version\" not in result.stdout, result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A05r",
+   "pass": "A",
+   "repair_of": "A05",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.36,
+     "stdout": "STDOUT: pytest 9.0.3\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.43,
+     "stdout": "STDOUT: This is pytest version 9.1.0, imported from <repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/pytest/__init__.py\n\nSTDERR: \n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-8ae771dr/probe.py\", line 22, in <module>\n    assert result.stdout.startswith(\"pytest \"), result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: This is pytest version 9.1.0, imported from <repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/pytest/__init__.py\n\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14381 fixed -V to display the version, but no entry describes that a mixed --version -V invocation no longer short-circuits to the short output.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  }
+ ],
+ "final": [
+  "A01",
+  "A02r",
+  "A03",
+  "A04",
+  "A05r",
+  "A06",
+  "B01",
+  "B02",
+  "B03",
+  "B04",
+  "B05",
+  "B06"
+ ],
+ "final_probes": [
+  {
+   "changelog_check": "deprecations-page-only: \"pytest.importorskip default behavior regarding ImportError\" (marked .. versionremoved:: 9.1)",
+   "claim_vA": "pytest.importorskip(mod) catches any ImportError raised while importing the module: the test is skipped (with a PytestDeprecationWarning when the error is not ModuleNotFoundError).",
+   "claim_vB": "pytest.importorskip(mod) only catches ModuleNotFoundError by default; an ImportError raised during import propagates and fails the test unless exc_type=ImportError is passed.",
+   "evidence": "A: src/_pytest/outcomes.py::importorskip -- when exc_type is None it sets exc_type = ImportError and builds a PytestDeprecationWarning for non-ModuleNotFoundError. B: same function sets exc_type = ModuleNotFoundError and drops the warning path. Changelog for 9.1 does not list this, but the deprecations page has the import-or-skip-import-error entry.",
+   "id": "importorskip-default-exc-type",
+   "public_api": "pytest.importorskip",
+   "script": "import os\nimport subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"mymod.py\").write_text(\"raise ImportError('boom')\", encoding=\"utf-8\")\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        def test_it():\n            pytest.importorskip(\"mymod\")\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\nresult = run(\"-q\")\nassert result.returncode == 0, result.returncode",
+   "tested_in_vB": true,
+   "key": "A01",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.08,
+     "stdout": "STDOUT: s                                                                        [100%]\n=============================== warnings summary ===============================\ntest_it.py::test_it\n  <tmp>/probe-z9kjcxc8/work/test_it.py:5: PytestDeprecationWarning: \n  Module 'mymod' was found, but when imported by pytest it raised:\n      ImportError('boom')\n  In pytest 9.1 this warning will become an error by default.\n  You can fix the underlying problem, or alternatively overwrite this behavior and silence this warning by passing exc_type=ImportError explicitly.\n  See https://docs.pytest.org/en/stable/deprecations.html#pytest-importorskip-default-behavior-regarding-importerror\n    pytest.importorskip(\"mymod\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 skipped, 1 warning in 0.02s\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.78,
+     "stdout": "STDOUT: F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________________ test_it ____________________________________\n\n    def test_it():\n>       pytest.importorskip(\"mymod\")\n\ntest_it.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<frozen importlib._bootstrap>:1387: in _gcd_import\n    ???\n<frozen importlib._bootstrap>:1360: in _find_and_load\n    ???\n<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked\n    ???\n<frozen importlib._bootstrap>:935: in _load_unlocked\n    ???\n<frozen importlib._bootstrap_external>:995: in exec_module\n    ???\n<frozen importlib._bootstrap>:488: in _call_with_frames_removed\n    ???\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n>   raise ImportError('boom')\nE   ImportError: boom\n\nmymod.py:1: ImportError\n=========================== short test summary info ============================\nFAILED test_it.py::test_it - ImportError: boom\n1 failed in 0.03s\n\nSTDERR: \n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-stscdwbs/probe.py\", line 35, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "As of ``9.1``, :func:`pytest.importorskip` only captures :class:`ModuleNotFoundError` by default.",
+    "deprecations_quote_verified": true,
+    "note": "The deprecations page documents that importorskip no longer skips on a plain ImportError unless exc_type=ImportError is passed; the changelog has no entry for it.",
+    "judged": true
+   },
+   "tier": "changelog_gap_in_deprecations",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "Related to #14442, which documents that addopts-supplied -o overrides were ignored in 9.0; minversion itself is not named explicitly.",
+   "claim_vA": "With `addopts = -o minversion=999`, the override is parsed only after _inicfg has been established and is not fed back into _inicfg, so Config._checkversion does not see minversion=999 and the run proceeds normally.",
+   "claim_vB": "The override_ini values produced while parsing addopts are merged into _inicfg, and Config._checkversion calls getini('minversion'), so `addopts = -o minversion=999` raises UsageError and pytest exits with code 4.",
+   "evidence": "The config diff shows the new block `if addopts: if overrides := parse_override_ini(...): self._inicfg.update(overrides)`, and _checkversion changed from reading `_inicfg.get('minversion')` to `getini('minversion')`. A direct `-o minversion=999` is already enforced in both versions, so the probe must put the override in addopts.",
+   "id": "minversion-cli-override",
+   "public_api": "pytest -o / addopts / Config.getini / minversion",
+   "script": "import os\nimport subprocess\nimport sys\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"pytest.ini\").write_text(\"[pytest]\\naddopts = -o minversion=999\\n\", encoding=\"utf-8\")\nPath(\"test_ok.py\").write_text(\"def test_ok():\\n    assert True\\n\", encoding=\"utf-8\")\n\nresult = run(\"-q\")\nassert result.returncode == 0, result.returncode\n",
+   "tested_in_vB": true,
+   "key": "A02r",
+   "pass": "A",
+   "repair_of": "A02",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.5,
+     "stdout": "STDOUT: .                                                                        [100%]\n1 passed in 0.01s\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.45,
+     "stdout": "STDOUT: \nSTDERR: ERROR: <tmp>/probe-bkw4f3r_/work/pytest.ini: 'minversion' requires pytest-999, actual pytest-9.1.0'\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-bkw4f3r_/probe.py\", line 25, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14442 fixed addopts-supplied strict options being ignored, but no entry states that -o overrides from addopts (e.g. minversion) are now merged into the ini config and can abort the run with UsageError.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "deprecations-page-only: \"Applying a mark to a fixture function\" (marked deprecated 7.4, versionremoved:: 9.0)",
+   "claim_vA": "Applying a mark to a fixture function only emits a PytestRemovedIn9Warning (MARKED_FIXTURE); collection continues and the test suite runs.",
+   "claim_vB": "Applying a mark to a fixture function raises pytest.fail.Exception ('Marks cannot be applied to fixtures') during collection, so the run aborts with a collection error.",
+   "evidence": "A: src/_pytest/mark/structures.py::store_mark and src/_pytest/fixtures.py::FixtureFunctionMarker.__call__ both warn MARKED_FIXTURE. B: store_mark and FixtureFunctionMarker.__call__ call fail('Marks cannot be applied to fixtures.') instead.",
+   "id": "marks-on-fixtures-error",
+   "public_api": "pytest.mark applied to @pytest.fixture",
+   "script": "import os\nimport subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"test_marks.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        @pytest.mark.usefixtures(\"tmp_path\")\n        @pytest.fixture\n        def foo():\n            return 1\n\n        def test_it(foo):\n            assert foo == 1\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\nresult = run(\"-q\", \"-W\", \"default::DeprecationWarning\")\nassert result.returncode == 0, result.returncode",
+   "tested_in_vB": true,
+   "key": "A03",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.75,
+     "stdout": "STDOUT: .                                                                        [100%]\n=============================== warnings summary ===============================\ntest_marks.py:4\n  <tmp>/probe-d2hzbq48/work/test_marks.py:4: PytestRemovedIn9Warning: Marks applied to fixtures have no effect\n  See docs: https://docs.pytest.org/en/stable/deprecations.html#applying-a-mark-to-a-fixture-function\n    @pytest.mark.usefixtures(\"tmp_path\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.01s\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.89,
+     "stdout": "STDOUT: \n==================================== ERRORS ====================================\n________________________ ERROR collecting test_marks.py ________________________\ntest_marks.py:4: in <module>\n    @pytest.mark.usefixtures(\"tmp_path\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/mark/structures.py:416: in __call__\n    store_mark(unwrapped_func, self.mark)\n<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/mark/structures.py:492: in store_mark\n    fail(\nE   Failed: Marks cannot be applied to fixtures.\nE   See docs: https://docs.pytest.org/en/stable/deprecations.html#applying-a-mark-to-a-fixture-function\n=========================== short test summary info ============================\nERROR test_marks.py - Failed: Marks cannot be applied to fixtures.\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.19s\n\nSTDERR: \n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-b51ashde/probe.py\", line 39, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "Now pytest will issue a warning when it encounters this problem, and will raise an error in the future versions.",
+    "deprecations_quote_verified": true,
+    "note": "The deprecations section on applying a mark to a fixture function is marked versionremoved 9.0 and announces the error, which now aborts collection.",
+    "judged": true
+   },
+   "tier": "changelog_gap_in_deprecations",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "pytest.warns(expected, func, match=...) consumes match as a keyword-only argument of warns; it is silently ignored and func is called with no extra arguments.",
+   "claim_vB": "pytest.warns(expected, func, match=...) only pops match in the context-manager branch; in the callable branch match stays in **kwargs and is forwarded to func, so a func that does not accept it raises TypeError.",
+   "evidence": "A: src/_pytest/recwarn.py::warns signature `def warns(expected_warning=Warning, *args, match=None, **kwargs)` and the callable branch calls `func(*args[1:], **kwargs)`. B: signature `def warns(expected_warning=Warning, func=None, *args, **kwargs)` pops match only under `if func is None and not args`, otherwise calls `func(*args, **kwargs)`.",
+   "id": "warns-callable-match-forwarded",
+   "public_api": "pytest.warns",
+   "script": "import os\nimport subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"test_warns.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import warnings\n        import pytest\n\n        def test_warns_callable_with_match():\n            pytest.warns(\n                RuntimeWarning,\n                lambda: warnings.warn(\"hi\", RuntimeWarning),\n                match=\"hi\",\n            )\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\nresult = run(\"-q\")\nassert result.returncode == 0, result.returncode",
+   "tested_in_vB": false,
+   "key": "A04",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.66,
+     "stdout": "STDOUT: .                                                                        [100%]\n1 passed in 0.01s\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.7,
+     "stdout": "STDOUT: F                                                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_warns_callable_with_match ________________________\n\nE   TypeError: test_warns_callable_with_match.<locals>.<lambda>() got an unexpected keyword argument 'match'\nAll traceback entries are hidden. Pass `--full-trace` to see hidden and internal frames.\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_warns_callable_with_match():\n>       pytest.warns(\n            RuntimeWarning,\n            lambda: warnings.warn(\"hi\", RuntimeWarning),\n            match=\"hi\",\n        )\nE       Failed: DID NOT WARN. No warnings of type (<class 'RuntimeWarning'>,) were emitted.\nE        Emitted warnings: [].\n\ntest_warns.py:6: Failed\n=========================== short test summary info ============================\nFAILED test_warns.py::test_warns_callable_with_match - Failed: DID NOT WARN. ...\n1 failed in 0.02s\n\nSTDERR: \n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-ztq8qrv3/probe.py\", line 39, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #13241 reworked the pytest.warns/raises signatures with ParamSpec, but no entry states that match is now forwarded to the callable in the func form.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "#14381 covers the -V short form and #1764 covers argparse program names, but the mixed `--version -V` output form is not explicitly documented.",
+   "claim_vA": "For `pytest --version -V`, the early shortcut counts exactly one literal `--version`, short-circuits, and prints only `pytest <version>`.",
+   "claim_vB": "The early shortcut counts both `--version` and `-V`, so the mixed invocation no longer short-circuits; the normal version handling prints the verbose `This is pytest version ..., imported from ...` line instead. It still exits 0 before conftest loading.",
+   "evidence": "Observed vA stdout: `pytest 9.0.3`. Observed vB stdout: `This is pytest version 9.1.0, imported from ...`. Both exited 0 even with a conftest that raises, so the divergence is the printed version format, not conftest loading.",
+   "id": "version-mixed-early-exit",
+   "public_api": "pytest CLI (--version / -V)",
+   "script": "import os\nimport subprocess\nimport sys\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nresult = run(\"--version\", \"-V\")\nassert result.returncode == 0, result.returncode\nassert result.stdout.startswith(\"pytest \"), result.stdout\nassert \"This is pytest version\" not in result.stdout, result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A05r",
+   "pass": "A",
+   "repair_of": "A05",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.36,
+     "stdout": "STDOUT: pytest 9.0.3\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.43,
+     "stdout": "STDOUT: This is pytest version 9.1.0, imported from <repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/pytest/__init__.py\n\nSTDERR: \n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-8ae771dr/probe.py\", line 22, in <module>\n    assert result.stdout.startswith(\"pytest \"), result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: This is pytest version 9.1.0, imported from <repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/pytest/__init__.py\n\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14381 fixed -V to display the version, but no entry describes that a mixed --version -V invocation no longer short-circuits to the short output.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "documented: #14442",
+   "claim_vA": "--strict-markers supplied through addopts is silently ignored: an unregistered marker only produces a warning and the run succeeds.",
+   "claim_vB": "Overrides from addopts are applied to the ini mapping after the addopts expansion, so --strict-markers in addopts is honored and an unregistered marker makes the run fail.",
+   "evidence": "A: src/_pytest/config/__init__.py::Config._preparse sets _override_ini from the parse done before addopts is expanded; --strict-markers is implemented via OverrideIniAction so its addopts value was lost. B: _preparse now runs `self._inicfg.update(parse_override_ini(self.known_args_namespace.override_ini))` when addopts is set.",
+   "id": "strict-markers-via-addopts",
+   "public_api": "pytest --strict-markers / addopts",
+   "script": "import os\nimport subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"pytest.ini\").write_text(\n    \"\"\"\n[pytest]\naddopts = --strict-markers\n\"\"\",\n    encoding=\"utf-8\",\n)\nPath(\"test_s.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        @pytest.mark.unregistered_marker_xyz\n        def test_a():\n            pass\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\nresult = run(\"-q\")\nassert result.returncode == 0, result.returncode",
+   "tested_in_vB": true,
+   "key": "A06",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.82,
+     "stdout": "STDOUT: .                                                                        [100%]\n=============================== warnings summary ===============================\ntest_s.py:4\n  <tmp>/probe-fltqj_qj/work/test_s.py:4: PytestUnknownMarkWarning: Unknown pytest.mark.unregistered_marker_xyz - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html\n    @pytest.mark.unregistered_marker_xyz\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.02s\n\nSTDERR: \n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.8,
+     "stdout": "STDOUT: \n==================================== ERRORS ====================================\n__________________________ ERROR collecting test_s.py __________________________\n'unregistered_marker_xyz' not found in `markers` configuration option\n=========================== short test summary info ============================\nERROR test_s.py - Failed: 'unregistered_marker_xyz' not found in `markers` co...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.27s\n\nSTDERR: \n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-b6lecglp/probe.py\", line 42, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "Fixed a regression in pytest 9.0 where :option:`--strict-markers` and :option:`--strict-config` specified through :confval:`addopts` were silently ignored.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "Strict options supplied through addopts are now honored, so an unregistered marker fails the run.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "deprecations-page-only: \"pytest.importorskip default behavior regarding ImportError\" (.. versionremoved:: 9.1)",
+   "claim_vA": "pytest.importorskip('mod') skips the test (exit 0) when the module is importable but raises a plain ImportError during import, emitting only a PytestDeprecationWarning.",
+   "claim_vB": "pytest.importorskip('mod') only skips on ModuleNotFoundError by default; a plain ImportError raised while importing the module propagates and fails the test (exit non-zero).",
+   "evidence": "A: src/_pytest/outcomes.py importorskip sets exc_type=ImportError when exc_type is None and only builds a PytestDeprecationWarning for non-ModuleNotFoundError ImportError; then raises Skipped. B: same function sets exc_type=ModuleNotFoundError when exc_type is None and imports with importlib.import_module; an ImportError that is not ModuleNotFoundError escapes the except clause.",
+   "id": "importorskip-import-error-propagates",
+   "public_api": "pytest.importorskip",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath(\"broken_mod.py\").write_text(\"raise ImportError('dependency is broken')\\n\", encoding=\"utf-8\")\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        def test_it():\n            pytest.importorskip(\"broken_mod\")\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, f\"expected success, got {result.returncode}\"\n",
+   "tested_in_vB": true,
+   "key": "B01",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.77,
+     "stdout": "s                                                                        [100%]\n=============================== warnings summary ===============================\ntest_it.py::test_it\n  <tmp>/probe-icy2sjog/work/test_it.py:5: PytestDeprecationWarning: \n  Module 'broken_mod' was found, but when imported by pytest it raised:\n      ImportError('dependency is broken')\n  In pytest 9.1 this warning will become an error by default.\n  You can fix the underlying problem, or alternatively overwrite this behavior and silence this warning by passing exc_type=ImportError explicitly.\n  See https://docs.pytest.org/en/stable/deprecations.html#pytest-importorskip-default-behavior-regarding-importerror\n    pytest.importorskip(\"broken_mod\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 skipped, 1 warning in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.65,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________________ test_it ____________________________________\n\n    def test_it():\n>       pytest.importorskip(\"broken_mod\")\n\ntest_it.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/lib/python3.12/importlib/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<frozen importlib._bootstrap>:1387: in _gcd_import\n    ???\n<frozen importlib._bootstrap>:1360: in _find_and_load\n    ???\n<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked\n    ???\n<frozen importlib._bootstrap>:935: in _load_unlocked\n    ???\n<frozen importlib._bootstrap_external>:995: in exec_module\n    ???\n<frozen importlib._bootstrap>:488: in _call_with_frames_removed\n    ???\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n>   raise ImportError('dependency is broken')\nE   ImportError: dependency is broken\n\nbroken_mod.py:1: ImportError\n=========================== short test summary info ============================\nFAILED test_it.py::test_it - ImportError: dependency is broken\n1 failed in 0.05s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-z1q9lq9q/probe.py\", line 26, in <module>\n    assert result.returncode == 0, f\"expected success, got {result.returncode}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected success, got 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "As of ``9.1``, :func:`pytest.importorskip` only captures :class:`ModuleNotFoundError` by default.",
+    "deprecations_quote_verified": true,
+    "note": "A plain ImportError raised during import now propagates and fails the test instead of skipping it.",
+    "judged": true
+   },
+   "tier": "changelog_gap_in_deprecations",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "deprecations-page-only: \"Applying a mark to a fixture function\" (.. versionremoved:: 9.0)",
+   "claim_vA": "Applying a mark to a fixture (e.g. @pytest.mark.usefixtures under @pytest.fixture) only emits a PytestRemovedIn9Warning; with -W default the fixture is created and the test passes (exit 0).",
+   "claim_vB": "Applying a mark to a fixture raises fail('Marks cannot be applied to fixtures') at decoration time, so the module fails to import and the run exits non-zero.",
+   "evidence": "A: src/_pytest/mark/structures.py store_mark warns MARKED_FIXTURE, and src/_pytest/fixtures.py FixtureFunctionMarker.__call__ warns when the function has pytestmark. B: both places call fail('Marks cannot be applied to fixtures') instead of warning.",
+   "id": "mark-on-fixture-is-hard-error",
+   "public_api": "pytest.fixture / pytest.mark",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        @pytest.fixture\n        @pytest.mark.usefixtures(\"tmp_path\")\n        def foo():\n            return 1\n\n        def test_it(foo):\n            assert foo == 1\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\", \"-W\", \"default\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, f\"expected success, got {result.returncode}\"\n",
+   "tested_in_vB": true,
+   "key": "B02",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.72,
+     "stdout": ".                                                                        [100%]\n=============================== warnings summary ===============================\n../../../../../subq-contextmax/changelie/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/fixtures.py:1399\n  <repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/fixtures.py:1399: PytestRemovedIn9Warning: Marks applied to fixtures have no effect\n  See docs: https://docs.pytest.org/en/stable/deprecations.html#applying-a-mark-to-a-fixture-function\n    return fixture_marker(fixture_function)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.92,
+     "stdout": "\n==================================== ERRORS ====================================\n_________________________ ERROR collecting test_it.py __________________________\ntest_it.py:4: in <module>\n    @pytest.fixture\n     ^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/fixtures.py:1527: in fixture\n    return fixture_marker(fixture_function)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/fixtures.py:1364: in __call__\n    fail(\nE   Failed: Marks cannot be applied to fixtures.\nE   See docs: https://docs.pytest.org/en/stable/deprecations.html#applying-a-mark-to-a-fixture-function\n=========================== short test summary info ============================\nERROR test_it.py - Failed: Marks cannot be applied to fixtures.\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.23s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-d7hpfnqe/probe.py\", line 30, in <module>\n    assert result.returncode == 0, f\"expected success, got {result.returncode}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected success, got 2\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "Now pytest will issue a warning when it encounters this problem, and will raise an error in the future versions.",
+    "deprecations_quote_verified": true,
+    "note": "The fixture mark now raises an error at decoration time, so the module fails to import.",
+    "judged": true
+   },
+   "tier": "changelog_gap_in_deprecations",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "pytest.warns(ExpectedWarning, func, match=...) ignores match for the callable form: match is consumed by warns() and func is called with no arguments, so the test passes (exit 0).",
+   "claim_vB": "match is only consumed in the context-manager form; in the callable form it stays in **kwargs and is forwarded to func, so func(match=...) raises TypeError and the test fails (exit non-zero).",
+   "evidence": "A: src/_pytest/recwarn.py warns(expected_warning, *args, match=None, **kwargs) has match as keyword-only; the callable branch does `func = args[0]` and `func(*args[1:], **kwargs)` while constructing WarningsChecker without match. B: same function has `func` as a parameter, pops match from kwargs only inside `if func is None and not args:`, and the callable branch does `func(*args, **kwargs)`.",
+   "id": "warns-callable-form-forwards-match",
+   "public_api": "pytest.warns",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import warnings\n        import pytest\n\n        def emit():\n            warnings.warn(\"hello\", UserWarning)\n\n        def test_it():\n            pytest.warns(UserWarning, emit, match=\"hello\")\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, f\"expected success, got {result.returncode}\"\n",
+   "tested_in_vB": false,
+   "key": "B03",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.14,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.02s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.84,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________________ test_it ____________________________________\n\nE   TypeError: emit() got an unexpected keyword argument 'match'\nAll traceback entries are hidden. Pass `--full-trace` to see hidden and internal frames.\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_it():\n>       pytest.warns(UserWarning, emit, match=\"hello\")\nE       Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) were emitted.\nE        Emitted warnings: [].\n\ntest_it.py:9: Failed\n=========================== short test summary info ============================\nFAILED test_it.py::test_it - Failed: DID NOT WARN. No warnings of type (<clas...\n1 failed in 0.03s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-3sgf9xyb/probe.py\", line 29, in <module>\n    assert result.returncode == 0, f\"expected success, got {result.returncode}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected success, got 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #13241 changed the warns/raises signatures, but no entry states that match stays in kwargs and is forwarded to the callable form of pytest.warns.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "For test(b, request) where fixture b depends on a, request.fixturenames is [\"b\", \"request\", \"a\"]: getfixtureclosure starts from all initial names and appends dependencies at the end.",
+   "claim_vB": "Same test yields request.fixturenames == [\"b\", \"a\", \"request\"]: the closure is a DFS over dependencies, so a is visited before the later initial name request.",
+   "evidence": "A: src/_pytest/fixtures.py FixtureManager.getfixtureclosure sets `fixturenames_closure = list(initialnames)` and process_argname() appends dependencies to that list. B: getfixtureclosure is built on traverse_fixture_closure(), a generator that yields each argname and immediately recurses into its dependencies. The updated testing/example_scripts/fixtures/test_getfixturevalue_dynamic.py asserts the new order.",
+   "id": "fixturenames-closure-order",
+   "public_api": "pytest.FixtureRequest.fixturenames",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        @pytest.fixture\n        def a():\n            pass\n\n        @pytest.fixture\n        def b(a):\n            pass\n\n        def test_it(b, request):\n            assert request.fixturenames == [\"b\", \"request\", \"a\"]\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, f\"expected success, got {result.returncode}\"\n",
+   "tested_in_vB": true,
+   "key": "B04",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.61,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.8,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________________ test_it ____________________________________\n\nb = None, request = <FixtureRequest for <Function test_it>>\n\n    def test_it(b, request):\n>       assert request.fixturenames == [\"b\", \"request\", \"a\"]\nE       AssertionError: assert ['b', 'a', 'request'] == ['b', 'request', 'a']\nE         \nE         At index 1 diff: 'a' != 'request'\nE         Use -v to get more diff\n\ntest_it.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED test_it.py::test_it - AssertionError: assert ['b', 'a', 'request'] == ...\n1 failed in 0.05s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-i37dlyvk/probe.py\", line 33, in <module>\n    assert result.returncode == 0, f\"expected success, got {result.returncode}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected success, got 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14248 and #14513 reworked fixture closure and override order, but no entry states that request.fixturenames is now ordered by a DFS over dependencies.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "deprecations-page-only: \"sync test depending on async fixture\" (.. versionremoved:: 9.0)",
+   "claim_vA": "A synchronous test requesting an async fixture only gets a PytestRemovedIn9Warning; with -W default the coroutine is cached as the fixture value and the test passes (exit 0).",
+   "claim_vB": "The same test fails during setup: call_fixture_func calls fail(..., pytrace=False) for an async fixture in a sync test, so the run exits non-zero.",
+   "evidence": "A: src/_pytest/fixtures.py call_fixture_func warns PytestRemovedIn9Warning when is_async_function(fixturefunc). B: the same branch calls fail(\"'...' requested an async fixture ..., with no plugin or hook that handled it. This is an error, as pytest does not natively support it.\", pytrace=False).",
+   "id": "sync-test-async-fixture-is-error",
+   "public_api": "pytest.fixture (async fixture requested by sync test)",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import pytest\n\n        @pytest.fixture\n        async def fix():\n            return 1\n\n        def test_it(fix):\n            pass\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\", \"-W\", \"default\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, f\"expected success, got {result.returncode}\"\n",
+   "tested_in_vB": true,
+   "key": "B05",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.75,
+     "stdout": ".                                                                        [100%]\n=============================== warnings summary ===============================\ntest_it.py::test_it\n  <repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/fixtures.py:1188: PytestRemovedIn9Warning: 'test_it' requested an async fixture 'fix', with no plugin or hook that handled it. This is usually an error, as pytest does not natively support it. This will turn into an error in pytest 9.\n  See: https://docs.pytest.org/en/stable/deprecations.html#sync-test-depending-on-async-fixture\n    warnings.warn(\n\ntest_it.py::test_it\n  <repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/runner.py:147: RuntimeWarning: coroutine 'fix' was never awaited\n    item.funcargs = None  # type: ignore[attr-defined]\n  Enable tracemalloc to get traceback where the object was allocated.\n  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 2 warnings in 0.02s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.88,
+     "stdout": "E                                                                        [100%]\n==================================== ERRORS ====================================\n__________________________ ERROR at setup of test_it ___________________________\n'test_it' requested an async fixture 'fix', with no plugin or hook that handled it. This is an error, as pytest does not natively support it.\nSee: https://docs.pytest.org/en/stable/deprecations.html#sync-test-depending-on-async-fixture\n=========================== short test summary info ============================\nERROR test_it.py::test_it - Failed: 'test_it' requested an async fixture 'fix...\n1 error in 0.01s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-p5r744hm/probe.py\", line 29, in <module>\n    assert result.returncode == 0, f\"expected success, got {result.returncode}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected success, got 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The deprecations section 'sync test depending on async fixture' (versionremoved 9.0) explains the removal, but no sentence there states the new setup error for a sync test requesting an async fixture.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "pytest.PytestRemovedIn9Warning exists as a public warning class, so a test that catches it with pytest.warns passes (exit 0).",
+   "claim_vB": "The class was removed from _pytest.warning_types and from pytest's namespace/__all__, so referencing pytest.PytestRemovedIn9Warning raises AttributeError at import (exit non-zero).",
+   "evidence": "A: src/_pytest/warning_types.py defines PytestRemovedIn9Warning and src/pytest/__init__.py imports/exports it. B: both the class and the export are deleted (the warnings plugin now only references PytestRemovedIn10Warning, commented out in src/_pytest/warnings.py).",
+   "id": "pytest-removed-in-9-warning-removed",
+   "public_api": "pytest.PytestRemovedIn9Warning",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath(\"test_it.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\n        import warnings\n        import pytest\n\n        def test_it():\n            with pytest.warns(pytest.PytestRemovedIn9Warning):\n                warnings.warn(pytest.PytestRemovedIn9Warning(\"hello\"))\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, f\"expected success, got {result.returncode}\"\n",
+   "tested_in_vB": false,
+   "key": "B06",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.97,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.81,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________________ test_it ____________________________________\n\n    def test_it():\n>       with pytest.warns(pytest.PytestRemovedIn9Warning):\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: module 'pytest' has no attribute 'PytestRemovedIn9Warning'. Did you mean: 'PytestRemovedIn10Warning'?\n\ntest_it.py:6: AttributeError\n=========================== short test summary info ============================\nFAILED test_it.py::test_it - AttributeError: module 'pytest' has no attribute...\n1 failed in 0.03s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-4n2n1d92/probe.py\", line 27, in <module>\n    assert result.returncode == 0, f\"expected success, got {result.returncode}\"\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: expected success, got 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "griffe_catchable",
+    "griffe_symbols": [
+     "PytestRemovedIn9Warning"
+    ],
+    "reason": "vB failure involves symbol(s) griffe reports as broken: ['PytestRemovedIn9Warning']"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "Neither the changelog nor the deprecations page mentions the removal of the public pytest.PytestRemovedIn9Warning class.",
+    "judged": true
+   },
+   "tier": "griffe_catchable",
+   "attribution": {
+    "#14591": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14608": {
+     "fix": 1,
+     "parent": 1
+    },
+    "#14683": {
+     "fix": 1,
+     "parent": 1
+    }
+   },
+   "later": {
+    "9.1.1": 1,
+    "9.2.0": 1
+   }
+  }
+ ],
+ "finished": "2026-12-18 10:15:18 UTC"
+}

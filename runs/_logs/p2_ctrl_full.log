@@ -1,0 +1,19 @@
+[p2_ctrl_full 10:44:42] request warm (6,970,630 chars)
+[p2_ctrl_full 10:45:33] done warm: {'name': 'warm', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1733268, 'cached': 0, 'output': 201, 'reasoning': 198, 'headers_s': 15.366, 'first_data_s': 48.574, 'first_content_s': 51.132, 'elapsed_s': 51.151, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_ctrl_full 10:45:35] request pass_A (6,973,469 chars)
+[p2_ctrl_full 10:46:06] request pass_B (6,973,507 chars)
+[p2_ctrl_full 10:48:31] done pass_A: {'name': 'pass_A', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1733933, 'cached': 1733248, 'output': 12366, 'reasoning': 11318, 'headers_s': 10.291, 'first_data_s': 10.291, 'first_content_s': 166.21, 'elapsed_s': 176.121, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_ctrl_full 10:59:13] done pass_B: {'name': 'pass_B', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1733939, 'cached': 1733760, 'output': 54654, 'reasoning': 52294, 'headers_s': 9.138, 'first_data_s': 9.138, 'first_content_s': 759.667, 'elapsed_s': 786.994, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_ctrl_full 10:59:22] A01   divergence                  | conftest-disabled-via-p
+[p2_ctrl_full 10:59:22] A02   invalid                    does not pass on vA | tmp-root-symlink-rejected
+[p2_ctrl_full 10:59:22] B01   divergence                  | tmp-path-factory-symlink
+[p2_ctrl_full 10:59:22] B02   divergence                  | unittest-subtest-non-string-msg
+[p2_ctrl_full 10:59:22] B03   divergence                  | approx-mapping-value-pairing
+[p2_ctrl_full 10:59:22] B04   divergence                  | exceptiongroup-all-hidden-traceback
+[p2_ctrl_full 10:59:22] B05   divergence                  | unittest-subtest-raising-str
+[p2_ctrl_full 10:59:24] request repair_1 (6,978,773 chars)
+[p2_ctrl_full 11:00:44] done repair_1: {'name': 'repair_1', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1735538, 'cached': 0, 'output': 2748, 'reasoning': 1868, 'headers_s': 15.337, 'first_data_s': 47.81, 'first_content_s': 70.796, 'elapsed_s': 80.068, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_ctrl_full 11:00:47] A02r  divergence                  | tmp-root-symlink-rejected
+[p2_ctrl_full 11:00:47] request docjudge (64,132 chars)
+[p2_ctrl_full 11:01:28] done docjudge: {'name': 'docjudge', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 16171, 'cached': 0, 'output': 2958, 'reasoning': 2447, 'headers_s': 0.833, 'first_data_s': 0.833, 'first_content_s': 35.792, 'elapsed_s': 40.801, 'cut': False, 'finish': 'stop', 'stream_error': None}
+report: <repo>/runs/p2_ctrl_full/report.md

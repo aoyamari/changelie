@@ -1,0 +1,14 @@
+You are checking release documentation. Below are (1) the changelog section of {pkg} {vb}, (2) the full deprecations page of {pkg} {vb}, and (3) a list of behavior changes between {pkg} {va} and {vb} that were verified by running code.
+
+For each behavior change decide:
+- changelog_quote: a VERBATIM quote (copied exactly, 5-40 words) from the changelog section that tells the user about THIS observable outcome (as an intended change, side effect, removal, or caveat), so that a user reading it would expect this exact scenario to behave the new way. Empty string otherwise.
+- deprecations_quote: a VERBATIM quote (5-40 words) from the deprecations page that tells the user about THIS observable outcome (for example the removal of the deprecated feature used in the scenario). Empty string otherwise.
+- note: one short sentence. If an entry describes only the internal change that CAUSED the outcome, without telling the user about this consequence, do not quote it; mention it here as "related: ...".
+Strict test: an entry counts only if it states the user-visible consequence for this scenario. Mentioning the same feature or the code area is not enough. Quotes will be checked by exact substring match.
+
+=== (1) CHANGELOG {pkg} {vb} ===
+{changelog}
+=== (2) DEPRECATIONS PAGE {pkg} {vb} ===
+{deprecations}
+=== (3) VERIFIED BEHAVIOR CHANGES ===
+{items}

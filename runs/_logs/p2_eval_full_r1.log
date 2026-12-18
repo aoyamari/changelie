@@ -1,0 +1,18 @@
+[p2_eval_full_r1 09:43:49] request warm (7,124,713 chars)
+[p2_eval_full_r1 09:44:37] done warm: {'name': 'warm', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1771110, 'cached': 0, 'output': 32, 'reasoning': 29, 'headers_s': 15.413, 'first_data_s': 47.493, 'first_content_s': 47.664, 'elapsed_s': 47.68, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_full_r1 09:44:38] request pass_A (7,127,552 chars)
+[p2_eval_full_r1 09:45:08] request pass_B (7,127,590 chars)
+[p2_eval_full_r1 09:57:15] done pass_B: {'name': 'pass_B', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1771781, 'cached': 1771648, 'output': 47449, 'reasoning': 45221, 'headers_s': 10.728, 'first_data_s': 10.728, 'first_content_s': 703.573, 'elapsed_s': 726.649, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_full_r1 09:57:56] done pass_A: {'name': 'pass_A', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 1771775, 'cached': 1771008, 'output': 51815, 'reasoning': 49062, 'headers_s': 8.937, 'first_data_s': 8.938, 'first_content_s': 766.663, 'elapsed_s': 797.708, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_full_r1 09:58:03] A01   divergence                  | addopts-o-overrides-now-applied
+[p2_eval_full_r1 09:58:03] A02   divergence                  | dash-V-runs-tests-vs-prints-version
+[p2_eval_full_r1 09:58:03] A03   divergence                  | testpaths-outside-rootdir-conftest-scope
+[p2_eval_full_r1 09:58:03] A04   divergence                  | pyargs-loses-rootdir-conftest-fixtures
+[p2_eval_full_r1 09:58:03] A05   divergence                  | legacy-path-hook-arg-removed
+[p2_eval_full_r1 09:58:03] B01   divergence                  | importorskip-default-exc-type
+[p2_eval_full_r1 09:58:03] B02   divergence                  | fixturenames-closure-order
+[p2_eval_full_r1 09:58:03] B03   divergence                  | warns-func-match-forwarded
+[p2_eval_full_r1 09:58:03] B04   griffe_catchable           vB failure involves symbol(s) griffe reports as broken: ['PytestRemovedIn9Warning'] | removed-in-9-warning-class
+[p2_eval_full_r1 09:58:03] request docjudge (96,490 chars)
+[p2_eval_full_r1 10:00:17] done docjudge: {'name': 'docjudge', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 24207, 'cached': 0, 'output': 8648, 'reasoning': 7957, 'headers_s': 0.419, 'first_data_s': 0.419, 'first_content_s': 124.669, 'elapsed_s': 133.856, 'cut': False, 'finish': 'stop', 'stream_error': None}
+report: <repo>/runs/p2_eval_full_r1/report.md

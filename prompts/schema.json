@@ -1,0 +1,14 @@
+{"type":"json_schema","json_schema":{"name":"changelie_probes","strict":true,"schema":{
+ "type":"object","additionalProperties":false,"required":["probes"],
+ "properties":{"probes":{"type":"array","maxItems":12,"items":{
+  "type":"object","additionalProperties":false,
+  "required":["id","public_api","claim_vA","claim_vB","evidence","changelog_check","tested_in_vB","script"],
+  "properties":{
+   "id":{"type":"string"},
+   "public_api":{"type":"string"},
+   "claim_vA":{"type":"string"},
+   "claim_vB":{"type":"string"},
+   "evidence":{"type":"string"},
+   "changelog_check":{"type":"string"},
+   "tested_in_vB":{"type":"boolean"},
+   "script":{"type":"string"}}}}}}}}

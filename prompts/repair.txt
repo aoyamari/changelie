@@ -1,0 +1,6 @@
+REPAIR TASK. Earlier you wrote the probe(s) below for divergences between version A and version B. Each was executed in a fresh empty temporary directory, once under version A and once under version B (no network, 60 s timeout), and did NOT behave as required (exit 0 under A, non-zero under B). The actual exit codes and output tails are included.
+
+For each probe: re-trace the claim in the version A and version B source above. If the claim is right but the script is wrong (setup mistake, wrong assertion, wrong output parsing, wrong file layout), return a corrected script that exits 0 under version A and non-zero under version B because of the claimed divergence. If the claim itself is wrong, keep the same id and return your best corrected claim and script, or say in claim_vB that no divergence exists and make the script exit 0 everywhere. Keep the same id. Same script rules as before: only `{imp}` (public names) and the standard library, create all files in the current directory, run {pkg} in a subprocess, print output before asserting, deterministic, under 60 s.
+
+PROBES TO REPAIR:
+{items}

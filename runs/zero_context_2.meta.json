@@ -1,0 +1,24 @@
+{
+ "run": "zero_context_2",
+ "model": "subq-savant-1.4",
+ "attempt": 0,
+ "status": 200,
+ "headers_s": 1.03,
+ "request_id": "req_proxy_mxsogig3_pvh2ym",
+ "req_chars": 445,
+ "first_data_s": 1.03,
+ "first_content_s": 3.306,
+ "elapsed_s": 3.306,
+ "usage": {
+  "prompt_tokens": 219,
+  "completion_tokens": 207,
+  "total_tokens": 426,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 191
+  }
+ },
+ "finish": "stop"
+}

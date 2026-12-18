@@ -1,0 +1,19 @@
+{
+ "name": "p2_live_griffe",
+ "pkg": "pytest",
+ "va": "9.1.1",
+ "vb": "9.2.0",
+ "mode": "griffe",
+ "max_per_pass": 6,
+ "effort": "low",
+ "unshare": true,
+ "started": "2026-12-18 11:03:28 UTC",
+ "leak_patterns": [],
+ "griffe": {
+  "n_breaking": 0,
+  "breaks": [],
+  "symbols": []
+ },
+ "requests": [],
+ "finished": "2026-12-18 11:03:28 UTC"
+}

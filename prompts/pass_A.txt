@@ -1,0 +1,1 @@
+FOCUS FOR THIS PASS (pass A): test collection and discovery, conftest.py loading, the command line, ini/pyproject/config handling, --pyargs / --rootdir / rootdir and invocation-directory logic, and plugin / hook loading and validation. Only report divergences in this area; another pass covers the rest.

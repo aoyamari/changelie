@@ -1,0 +1,20 @@
+{
+ "status": 200,
+ "headers_s": 15.299,
+ "first_data_s": 53.583,
+ "first_content_s": 1433.894,
+ "elapsed_s": 1479.408,
+ "usage": {
+  "prompt_tokens": 1759119,
+  "completion_tokens": 100614,
+  "total_tokens": 1859733,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 96513
+  }
+ },
+ "finish": "stop"
+}
+9 probes -> <repo>/runs/full_2_low_probes

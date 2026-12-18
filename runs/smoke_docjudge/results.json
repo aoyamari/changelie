@@ -1,0 +1,51 @@
+{
+ "name": "smoke_docjudge",
+ "pkg": "pytest",
+ "va": "9.0.3",
+ "vb": "9.1.0",
+ "mode": "full",
+ "max_per_pass": 6,
+ "effort": "low",
+ "unshare": true,
+ "started": "2026-12-18 09:42:22 UTC",
+ "leak_patterns": [
+  "\\b9\\.1\\.1\\b",
+  "\\b9\\.2\\.0\\b",
+  "\\b14591\\b",
+  "\\b14608\\b",
+  "\\b14683\\b",
+  "\\b14942\\b"
+ ],
+ "griffe": {
+  "n_breaking": 1,
+  "breaks": [
+   {
+    "kind": "Public object was removed",
+    "obj": "pytest.PytestRemovedIn9Warning",
+    "explain": "\u001b[1m.venvs/venv-9.0.3/lib/python3.12/site-packages/pytest/__init__.py\u001b[0m:86: PytestRemovedIn9Warning: \u001b[33mPublic object was removed\u001b[39m"
+   }
+  ],
+  "symbols": [
+   "PytestRemovedIn9Warning"
+  ]
+ },
+ "requests": [
+  {
+   "name": "docjudge",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 22200,
+   "cached": 0,
+   "output": 4453,
+   "reasoning": 3868,
+   "headers_s": 0.901,
+   "first_data_s": 0.903,
+   "first_content_s": 31.215,
+   "elapsed_s": 33.326,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  }
+ ]
+}

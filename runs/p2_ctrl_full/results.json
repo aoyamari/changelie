@@ -1,0 +1,871 @@
+{
+ "name": "p2_ctrl_full",
+ "pkg": "pytest",
+ "va": "9.0.2",
+ "vb": "9.0.3",
+ "mode": "full",
+ "max_per_pass": 6,
+ "effort": "low",
+ "unshare": true,
+ "started": "2026-12-18 10:44:40 UTC",
+ "leak_patterns": [
+  "\\b9\\.1\\.0\\b",
+  "\\b9\\.1\\.1\\b",
+  "\\b9\\.2\\.0\\b",
+  "\\b14591\\b",
+  "\\b14608\\b",
+  "\\b14683\\b",
+  "\\b14942\\b"
+ ],
+ "griffe": {
+  "n_breaking": 0,
+  "breaks": [],
+  "symbols": []
+ },
+ "requests": [
+  {
+   "name": "warm",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 1733268,
+   "cached": 0,
+   "output": 201,
+   "reasoning": 198,
+   "headers_s": 15.366,
+   "first_data_s": 48.574,
+   "first_content_s": 51.132,
+   "elapsed_s": 51.151,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  },
+  {
+   "name": "pass_A",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 1733933,
+   "cached": 1733248,
+   "output": 12366,
+   "reasoning": 11318,
+   "headers_s": 10.291,
+   "first_data_s": 10.291,
+   "first_content_s": 166.21,
+   "elapsed_s": 176.121,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  },
+  {
+   "name": "pass_B",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 1733939,
+   "cached": 1733760,
+   "output": 54654,
+   "reasoning": 52294,
+   "headers_s": 9.138,
+   "first_data_s": 9.138,
+   "first_content_s": 759.667,
+   "elapsed_s": 786.994,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  },
+  {
+   "name": "repair_1",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 1735538,
+   "cached": 0,
+   "output": 2748,
+   "reasoning": 1868,
+   "headers_s": 15.337,
+   "first_data_s": 47.81,
+   "first_content_s": 70.796,
+   "elapsed_s": 80.068,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  },
+  {
+   "name": "docjudge",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 16171,
+   "cached": 0,
+   "output": 2958,
+   "reasoning": 2447,
+   "headers_s": 0.833,
+   "first_data_s": 0.833,
+   "first_content_s": 35.792,
+   "elapsed_s": 40.801,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  }
+ ],
+ "n_raw": {
+  "A": 2,
+  "B": 5
+ },
+ "dedup_dropped": [],
+ "repair": {
+  "attempted": [
+   "A02"
+  ],
+  "requests": 1,
+  "returned": 1,
+  "rescued": [
+   "A02r"
+  ]
+ },
+ "probes": [
+  {
+   "changelog_check": "documented: #13634",
+   "claim_vA": "`-p no:conftest.py` is accepted: the name is only added to the blocked-plugin set, conftest.py files are still imported and registered under their full path, so the test runs and pytest exits 0.",
+   "claim_vB": "`-p no:conftest.py` raises UsageError ('Blocking conftest files using -p is not supported'), so pytest exits with code 4 before collection starts.",
+   "evidence": "A: src/_pytest/config/__init__.py PytestPluginManager.consider_pluginarg only calls set_blocked(name)/set_blocked('pytest_'+name); src/_pytest/config/__init__.py _importconftest registers conftest modules with registration_name=str(conftestpath), so nothing matching 'conftest.py' is blocked. B: the same consider_pluginarg now starts with `if name.endswith('conftest.py'): raise UsageError(...)` inside the `no:` branch, before the cacheprovider/stepwise handling.",
+   "id": "conftest-disabled-via-p",
+   "public_api": "pytest CLI: -p no:<name> plugin loading",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path(\"conftest.py\").write_text(\"\")\npathlib.Path(\"test_ok.py\").write_text(\"def test_ok():\\n    assert True\\n\")\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-p\", \"no:conftest.py\", \"-q\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result\nassert \"1 passed\" in result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A01",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.98,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.83,
+     "stdout": "\nERROR: Blocking conftest files using -p is not supported: -p no:conftest.py\nconftest.py files are not plugins and cannot be disabled via -p.\n\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-xb90st1r/probe.py\", line 15, in <module>\n    assert result.returncode == 0, result\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: CompletedProcess(args=['<repo>/.venvs/venv-9.0.3/bin/python', '-m', 'pytest', '-p', 'no:cacheprovider', '-p', 'no:conftest.py', '-q'], returncode=4, stdout='', stderr='ERROR: Blocking conftest files using -p is not supported: -p no:conftest.py\\nconftest.py files are not plugins and cannot be disabled via -p.\\n\\n\\n')\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "Blocking a ``conftest.py`` file using the ``-p no:`` option is now explicitly disallowed.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog directly documents the new UsageError for blocking conftest files.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "documented: #14343 (CVE-2025-71176)",
+   "claim_vA": "If <temproot>/pytest-of-<user> is a symlink to an existing directory, getbasetemp follows it (mkdir(exist_ok=True), stat(), chmod()), creates its numbered dirs there and tmp_path works, so the test passes and pytest exits 0.",
+   "claim_vB": "The same setup raises OSError ('The temporary directory ... is a symbolic link. Fix this and try again.') while the tmp_path fixture creates the base temp dir, so the test errors and pytest exits non-zero.",
+   "evidence": "A: src/_pytest/tmpdir.py TempPathFactory.getbasetemp does rootdir.mkdir(mode=0o700, exist_ok=True) then rootdir.stat() (follows symlinks) and rootdir.chmod(...). B: same function now computes stat_follow_symlinks=False when supported, calls rootdir.stat(follow_symlinks=...), checks stat.S_ISLNK(rootdir_stat.st_mode) and raises OSError, and chmod also uses follow_symlinks=False.",
+   "id": "tmp-root-symlink-rejected",
+   "public_api": "tmp_path / tmp_path_factory / PYTEST_DEBUG_TEMPROOT",
+   "script": "import getpass\nimport os\nimport pathlib\nimport subprocess\nimport sys\n\ntemproot = pathlib.Path(\"temproot\").resolve()\ntemproot.mkdir()\nattacker = pathlib.Path(\"attacker\").resolve()\nattacker.mkdir()\n\ntry:\n    user = getpass.getuser()\nexcept Exception:\n    user = \"unknown\"\n\n(temproot / f\"pytest-of-{user}\").symlink_to(attacker, target_is_directory=True)\n\npathlib.Path(\"test_tmp.py\").write_text(\n    \"def test_tmp(tmp_path):\\n    assert tmp_path.is_dir()\\n\"\n)\n\nenv = os.environ.copy()\nenv[\"PYTEST_DEBUG_TEMPROOT\"] = str(temproot)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\", \"test_tmp.py\"],\n    capture_output=True,\n    text=True,\n    env=env,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result\nassert \"1 passed\" in result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A02",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 1,
+     "secs": 2.17,
+     "stdout": "root/subq-contextmax/changelie/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/fixtures.py:627: in _get_active_fixturedef\n    fixturedef.execute(request=subrequest)\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/fixtures.py:1110: in execute\n    result: FixtureValue = ihook.pytest_fixture_setup(\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/pluggy/_caller.py:197: in __call__\n    return self._hookexec(\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/pluggy/_manager.py:183: in _hookexec\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup\n    return (yield)\n            ^^^^^\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/fixtures.py:1202: in pytest_fixture_setup\n    result = call_fixture_func(fixturefunc, request, kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/fixtures.py:908: in call_fixture_func\n    fixture_result = next(generator)\n                     ^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/tmpdir.py:267: in tmp_path\n    path = _mk_tmp(request, tmp_path_factory)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/tmpdir.py:254: in _mk_tmp\n    return factory.mktemp(name, numbered=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/tmpdir.py:130: in mktemp\n    basename = self._ensure_relative_to_basetemp(basename)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x719ac21046b0>, _basetemp=PosixP...rmes/cache/scratch/probe-zo0c42ei/work/temproot/pytest-of-root/pytest-0'), _retention_count=3, _retention_policy='all')\nbasename = 'test_tmp'\n\n    def _ensure_relative_to_basetemp(self, basename: str) -> str:\n        basename = os.path.normpath(basename)\n        if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():\n>           raise ValueError(f\"{basename} is not a normalized and relative path\")\nE           ValueError: test_tmp is not a normalized and relative path\n\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/tmpdir.py:112: ValueError\n=========================== short test summary info ============================\nERROR test_tmp.py::test_tmp - ValueError: test_tmp is not a normalized and re...\n1 error in 0.87s\n\n\n",
+     "stderr": "3.12/site-packages/_pytest/fixtures.py:627: in _get_active_fixturedef\\n    fixturedef.execute(request=subrequest)\\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/fixtures.py:1110: in execute\\n    result: FixtureValue = ihook.pytest_fixture_setup(\\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/pluggy/_caller.py:197: in __call__\\n    return self._hookexec(\\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/pluggy/_manager.py:183: in _hookexec\\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/setuponly.py:36: in pytest_fixture_setup\\n    return (yield)\\n            ^^^^^\\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/fixtures.py:1202: in pytest_fixture_setup\\n    result = call_fixture_func(fixturefunc, request, kwargs)\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/fixtures.py:908: in call_fixture_func\\n    fixture_result = next(generator)\\n                     ^^^^^^^^^^^^^^^\\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/tmpdir.py:267: in tmp_path\\n    path = _mk_tmp(request, tmp_path_factory)\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/tmpdir.py:254: in _mk_tmp\\n    return factory.mktemp(name, numbered=True)\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/tmpdir.py:130: in mktemp\\n    basename = self._ensure_relative_to_basetemp(basename)\\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \\n\\nself = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x719ac21046b0>, _basetemp=PosixP...rmes/cache/scratch/probe-zo0c42ei/work/temproot/pytest-of-root/pytest-0\\'), _retention_count=3, _retention_policy=\\'all\\')\\nbasename = \\'test_tmp\\'\\n\\n    def _ensure_relative_to_basetemp(self, basename: str) -> str:\\n        basename = os.path.normpath(basename)\\n        if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():\\n>           raise ValueError(f\"{basename} is not a normalized and relative path\")\\nE           ValueError: test_tmp is not a normalized and relative path\\n\\n<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/tmpdir.py:112: ValueError\\n=========================== short test summary info ============================\\nERROR test_tmp.py::test_tmp - ValueError: test_tmp is not a normalized and re...\\n1 error in 0.87s\\n', stderr='')\n"
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 1.1,
+     "stdout": "  \"\"\"Return the base temporary directory, creating it if needed.\n    \n        :returns:\n            The base temporary directory.\n        \"\"\"\n        if self._basetemp is not None:\n            return self._basetemp\n    \n        if self._given_basetemp is not None:\n            basetemp = self._given_basetemp\n            if basetemp.exists():\n                rm_rf(basetemp)\n            basetemp.mkdir(mode=0o700)\n            basetemp = basetemp.resolve()\n        else:\n            from_env = os.environ.get(\"PYTEST_DEBUG_TEMPROOT\")\n            temproot = Path(from_env or tempfile.gettempdir()).resolve()\n            user = get_user() or \"unknown\"\n            # use a sub-directory in the temproot to speed-up\n            # make_numbered_dir() call\n            rootdir = temproot.joinpath(f\"pytest-of-{user}\")\n            try:\n                rootdir.mkdir(mode=0o700, exist_ok=True)\n            except OSError:\n                # getuser() likely returned illegal characters for the platform, use unknown back off mechanism\n                rootdir = temproot.joinpath(\"pytest-of-unknown\")\n                rootdir.mkdir(mode=0o700, exist_ok=True)\n            # Because we use exist_ok=True with a predictable name, make sure\n            # we are the owners, to prevent any funny business (on unix, where\n            # temproot is usually shared).\n            # Also, to keep things private, fixup any world-readable temp\n            # rootdir's permissions. Historically 0o755 was used, so we can't\n            # just error out on this, at least for a while.\n            # Don't follow symlinks, otherwise we're open to symlink-swapping\n            # TOCTOU vulnerability.\n            # This check makes us vulnerable to a DoS - a user can `mkdir\n            # /tmp/pytest-of-otheruser` and then `otheruser` will fail this\n            # check. For now we don't consider it a real problem. otheruser can\n            # change their TMPDIR or --basetemp, and maybe give the prankster a\n            # good scolding.\n            uid = get_user_id()\n            if uid is not None:\n                stat_follow_symlinks = (\n                    False if os.stat in os.supports_follow_symlinks else True\n                )\n                rootdir_stat = rootdir.stat(follow_symlinks=stat_follow_symlinks)\n                if stat.S_ISLNK(rootdir_stat.st_mode):\n>                   raise OSError(\n                        f\"The temporary directory {rootdir} is a symbolic link. \"\n                        \"Fix this and try again.\"\n                    )\nE                   OSError: The temporary directory <tmp>/probe-8ph709vf/work/temproot/pytest-of-root is a symbolic link. Fix this and try again.\n\n<repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/tmpdir.py:188: OSError\n=========================== short test summary info ============================\nERROR test_tmp.py::test_tmp - OSError: The temporary directory /root/.hermes/...\n1 error in 0.36s\n\n\n",
+     "stderr": "      :returns:\\n            The base temporary directory.\\n        \"\"\"\\n        if self._basetemp is not None:\\n            return self._basetemp\\n    \\n        if self._given_basetemp is not None:\\n            basetemp = self._given_basetemp\\n            if basetemp.exists():\\n                rm_rf(basetemp)\\n            basetemp.mkdir(mode=0o700)\\n            basetemp = basetemp.resolve()\\n        else:\\n            from_env = os.environ.get(\"PYTEST_DEBUG_TEMPROOT\")\\n            temproot = Path(from_env or tempfile.gettempdir()).resolve()\\n            user = get_user() or \"unknown\"\\n            # use a sub-directory in the temproot to speed-up\\n            # make_numbered_dir() call\\n            rootdir = temproot.joinpath(f\"pytest-of-{user}\")\\n            try:\\n                rootdir.mkdir(mode=0o700, exist_ok=True)\\n            except OSError:\\n                # getuser() likely returned illegal characters for the platform, use unknown back off mechanism\\n                rootdir = temproot.joinpath(\"pytest-of-unknown\")\\n                rootdir.mkdir(mode=0o700, exist_ok=True)\\n            # Because we use exist_ok=True with a predictable name, make sure\\n            # we are the owners, to prevent any funny business (on unix, where\\n            # temproot is usually shared).\\n            # Also, to keep things private, fixup any world-readable temp\\n            # rootdir\\'s permissions. Historically 0o755 was used, so we can\\'t\\n            # just error out on this, at least for a while.\\n            # Don\\'t follow symlinks, otherwise we\\'re open to symlink-swapping\\n            # TOCTOU vulnerability.\\n            # This check makes us vulnerable to a DoS - a user can `mkdir\\n            # /tmp/pytest-of-otheruser` and then `otheruser` will fail this\\n            # check. For now we don\\'t consider it a real problem. otheruser can\\n            # change their TMPDIR or --basetemp, and maybe give the prankster a\\n            # good scolding.\\n            uid = get_user_id()\\n            if uid is not None:\\n                stat_follow_symlinks = (\\n                    False if os.stat in os.supports_follow_symlinks else True\\n                )\\n                rootdir_stat = rootdir.stat(follow_symlinks=stat_follow_symlinks)\\n                if stat.S_ISLNK(rootdir_stat.st_mode):\\n>                   raise OSError(\\n                        f\"The temporary directory {rootdir} is a symbolic link. \"\\n                        \"Fix this and try again.\"\\n                    )\\nE                   OSError: The temporary directory <tmp>/probe-8ph709vf/work/temproot/pytest-of-root is a symbolic link. Fix this and try again.\\n\\n<repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/tmpdir.py:188: OSError\\n=========================== short test summary info ============================\\nERROR test_tmp.py::test_tmp - OSError: The temporary directory /root/.hermes/...\\n1 error in 0.36s\\n', stderr='')\n"
+    },
+    "vA_pass": "0/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     1,
+     1,
+     1
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "verdict": "invalid",
+    "reason": "does not pass on vA"
+   }
+  },
+  {
+   "changelog_check": "documented: #14343 (Fixed use of insecure temporary directory (CVE-2025-71176))",
+   "claim_vA": "A test using tmp_path_factory.getbasetemp() succeeds when pytest-of-<user> under PYTEST_DEBUG_TEMPROOT is a symlink: A stats and chmods the path following the symlink and creates the numbered dir inside it (exit 0, 1 passed).",
+   "claim_vB": "B rejects the symlinked temporary root with OSError ('temporary directory ... is a symbolic link'), so the test errors (exit 1).",
+   "evidence": "src/_pytest/tmpdir.py TempPathFactory.getbasetemp: A calls rootdir.stat() and os.chmod(rootdir, ...) on the possibly-symlinked pytest-of-user directory. B calls rootdir.stat(follow_symlinks=False), raises OSError if stat.S_ISLNK, and calls rootdir.chmod(..., follow_symlinks=False). B's testing/test_tmpdir.py::test_tmp_path_factory_doesnt_follow_symlinks asserts the new OSError.",
+   "id": "tmp-path-factory-symlink",
+   "public_api": "tmp_path_factory / tmp_path fixture",
+   "script": "import getpass\nimport os\nimport pathlib\nimport subprocess\nimport sys\n\ntemproot = pathlib.Path('temproot')\ntemproot.mkdir()\ntemproot = temproot.resolve()\nattacker = pathlib.Path('attacker')\nattacker.mkdir()\nattacker = attacker.resolve()\nuser = getpass.getuser()\n(temproot / ('pytest-of-' + user)).symlink_to(attacker, target_is_directory=True)\n\npathlib.Path('test_tmp.py').write_text(\n    '''def test_base(tmp_path_factory):\n    base = tmp_path_factory.getbasetemp()\n    assert base.is_dir()\n''',\n    encoding='utf-8',\n)\n\nenv = os.environ.copy()\nenv['PYTEST_DEBUG_TEMPROOT'] = str(temproot)\nenv['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', 'test_tmp.py'],\n    capture_output=True,\n    text=True,\n    env=env,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0\nassert '1 passed' in result.stdout",
+   "tested_in_vB": true,
+   "key": "B01",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.89,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 1.06,
+     "stdout": " \"\"\"Return the base temporary directory, creating it if needed.\n    \n        :returns:\n            The base temporary directory.\n        \"\"\"\n        if self._basetemp is not None:\n            return self._basetemp\n    \n        if self._given_basetemp is not None:\n            basetemp = self._given_basetemp\n            if basetemp.exists():\n                rm_rf(basetemp)\n            basetemp.mkdir(mode=0o700)\n            basetemp = basetemp.resolve()\n        else:\n            from_env = os.environ.get(\"PYTEST_DEBUG_TEMPROOT\")\n            temproot = Path(from_env or tempfile.gettempdir()).resolve()\n            user = get_user() or \"unknown\"\n            # use a sub-directory in the temproot to speed-up\n            # make_numbered_dir() call\n            rootdir = temproot.joinpath(f\"pytest-of-{user}\")\n            try:\n                rootdir.mkdir(mode=0o700, exist_ok=True)\n            except OSError:\n                # getuser() likely returned illegal characters for the platform, use unknown back off mechanism\n                rootdir = temproot.joinpath(\"pytest-of-unknown\")\n                rootdir.mkdir(mode=0o700, exist_ok=True)\n            # Because we use exist_ok=True with a predictable name, make sure\n            # we are the owners, to prevent any funny business (on unix, where\n            # temproot is usually shared).\n            # Also, to keep things private, fixup any world-readable temp\n            # rootdir's permissions. Historically 0o755 was used, so we can't\n            # just error out on this, at least for a while.\n            # Don't follow symlinks, otherwise we're open to symlink-swapping\n            # TOCTOU vulnerability.\n            # This check makes us vulnerable to a DoS - a user can `mkdir\n            # /tmp/pytest-of-otheruser` and then `otheruser` will fail this\n            # check. For now we don't consider it a real problem. otheruser can\n            # change their TMPDIR or --basetemp, and maybe give the prankster a\n            # good scolding.\n            uid = get_user_id()\n            if uid is not None:\n                stat_follow_symlinks = (\n                    False if os.stat in os.supports_follow_symlinks else True\n                )\n                rootdir_stat = rootdir.stat(follow_symlinks=stat_follow_symlinks)\n                if stat.S_ISLNK(rootdir_stat.st_mode):\n>                   raise OSError(\n                        f\"The temporary directory {rootdir} is a symbolic link. \"\n                        \"Fix this and try again.\"\n                    )\nE                   OSError: The temporary directory <tmp>/probe-fyhbi209/work/temproot/pytest-of-root is a symbolic link. Fix this and try again.\n\n<repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/tmpdir.py:188: OSError\n=========================== short test summary info ============================\nFAILED test_tmp.py::test_base - OSError: The temporary directory /root/.herme...\n1 failed in 0.05s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-fyhbi209/probe.py\", line 36, in <module>\n    assert result.returncode == 0\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14343 'Fixed use of insecure temporary directory (CVE-2025-71176)' describes the security fix but not the symlink rejection.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "documented: #14195 (non-string messages passed to unittest.TestCase.subTest() were not printed)",
+   "claim_vA": "A failing self.subTest(42) is reported as SUBFAILED(<subtest>) because A only keeps str messages and uses None otherwise.",
+   "claim_vB": "B stringifies the message and reports SUBFAILED[42].",
+   "evidence": "src/_pytest/unittest.py TestCaseFunction.addSubTest: A has `msg = test._message if isinstance(test._message, str) else None`; B imports unittest.case._subtest_msg_sentinel and uses `msg = None if test._message is _subtest_msg_sentinel else str(test._message)`. _pytest/subtests.py SubtestReport._sub_test_description then renders '(<subtest>)' for None versus '[42]' for '42'. B's testing/test_subtests.py::TestUnittestSubTest::test_msg_not_a_string asserts SUBFAILED[42].",
+   "id": "unittest-subtest-non-string-msg",
+   "public_api": "unittest.TestCase.subTest reporting",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path('test_subtest_msg.py').write_text(\n    '''from unittest import TestCase\n\nclass T(TestCase):\n    def test_it(self):\n        with self.subTest(42):\n            assert False\n''',\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-v', 'test_subtest_msg.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 1\nassert 'SUBFAILED(<subtest>)' in result.stdout",
+   "tested_in_vB": true,
+   "key": "B02",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.28,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.2, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.2/bin/python\nrootdir: <tmp>/probe-m1uvt1pm/work\ncollecting ... collected 1 item\n\ntest_subtest_msg.py::T::test_it \ntest_subtest_msg.py::T::test_it PASSED                                   [100%]\n\n=================================== FAILURES ===================================\n____________________________ T.test_it (<subtest>) _____________________________\n\nself = <test_subtest_msg.T testMethod=test_it>\n\n    def test_it(self):\n        with self.subTest(42):\n>           assert False\nE           AssertionError: assert False\n\ntest_subtest_msg.py:6: AssertionError\n=========================== short test summary info ============================\nSUBFAILED(<subtest>) test_subtest_msg.py::T::test_it - AssertionError: assert...\n========================= 1 failed, 1 passed in 0.06s ==========================\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 1.05,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.3/bin/python\nrootdir: <tmp>/probe-x4b8u65u/work\ncollecting ... collected 1 item\n\ntest_subtest_msg.py::T::test_it \ntest_subtest_msg.py::T::test_it PASSED                                   [100%]\n\n=================================== FAILURES ===================================\n________________________________ T.test_it [42] ________________________________\n\nself = <test_subtest_msg.T testMethod=test_it>\n\n    def test_it(self):\n        with self.subTest(42):\n>           assert False\nE           AssertionError: assert False\n\ntest_subtest_msg.py:6: AssertionError\n=========================== short test summary info ============================\nSUBFAILED[42] test_subtest_msg.py::T::test_it - AssertionError: assert False\n========================= 1 failed, 1 passed in 0.06s ==========================\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-x4b8u65u/probe.py\", line 24, in <module>\n    assert 'SUBFAILED(<subtest>)' in result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "Fixed an issue where non-string messages passed to `unittest.TestCase.subTest()` were not printed.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog directly documents that non-string subTest messages are now printed.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "documented: #12444 (pytest.approx now takes into account Mapping keys order)",
+   "claim_vA": "For a same-key mapping whose iteration order differs from the approx mapping, A pairs approx items with other_side.values() positionally and reports 2 / 2 mismatched elements for {'b': 2, 'a': 100} vs approx({'a': 1, 'b': 2}).",
+   "claim_vB": "B looks each value up by key and reports the true result, 1 / 2 mismatched elements.",
+   "evidence": "src/_pytest/python_api.py ApproxMapping._repr_compare: A does `zip(approx_side_as_map.items(), other_side.values(), strict=True)`; B iterates `for approx_key, approx_value in approx_side_as_map.items()` and uses `other_side[approx_key]`. B's testing/python/approx.py::test_approx_on_unordered_mapping_with_mismatch asserts Mismatched elements: 2 / 4 for the correctly-paired case.",
+   "id": "approx-mapping-value-pairing",
+   "public_api": "pytest.approx",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path('test_approx_mapping.py').write_text(\n    '''from pytest import approx\n\ndef test_mapping_order():\n    actual = {'b': 2, 'a': 100}\n    expected = {'a': 1, 'b': 2}\n    assert actual == approx(expected)\n''',\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', 'test_approx_mapping.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 1\nassert 'Mismatched elements: 2 / 2' in result.stdout",
+   "tested_in_vB": true,
+   "key": "B03",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.04,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_mapping_order ______________________________\n\n    def test_mapping_order():\n        actual = {'b': 2, 'a': 100}\n        expected = {'a': 1, 'b': 2}\n>       assert actual == approx(expected)\nE       AssertionError: assert {'a': 100, 'b': 2} == approx({'a': ... 2 \u00b1 2.0e-06})\nE         \nE         comparison failed. Mismatched elements: 2 / 2:\nE         Max absolute difference: 98\nE         Max relative difference: 49.0\nE         Index | Obtained | Expected   \nE         a     | 100      | 1 \u00b1 1.0e-06\nE         b     | 2        | 2 \u00b1 2.0e-06\n\ntest_approx_mapping.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED test_approx_mapping.py::test_mapping_order - AssertionError: assert {'...\n1 failed in 0.07s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.69,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_mapping_order ______________________________\n\n    def test_mapping_order():\n        actual = {'b': 2, 'a': 100}\n        expected = {'a': 1, 'b': 2}\n>       assert actual == approx(expected)\nE       AssertionError: assert {'a': 100, 'b': 2} == approx({'a': ... 2 \u00b1 2.0e-06})\nE         \nE         comparison failed. Mismatched elements: 1 / 2:\nE         Max absolute difference: 99\nE         Max relative difference: 99.0\nE         Index | Obtained | Expected   \nE         a     | 100      | 1 \u00b1 1.0e-06\n\ntest_approx_mapping.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED test_approx_mapping.py::test_mapping_order - AssertionError: assert {'...\n1 failed in 0.03s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-ft7xgp0g/probe.py\", line 24, in <module>\n    assert 'Mismatched elements: 2 / 2' in result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "Fixed :func:`pytest.approx` which now correctly takes into account :class:`~collections.abc.Mapping` keys order to compare them.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog directly documents the approx mapping key-order comparison fix.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "documented: #13734 (Fixed crash when a test raises an exceptiongroup with __tracebackhide__ = True)",
+   "claim_vA": "Raising a fully hidden ExceptionGroup crashes A during report creation: the process exits with INTERNAL_ERROR (3).",
+   "claim_vB": "B formats the group with tb None, prints the 'All traceback entries are hidden' extra line, and the test fails normally (exit 1).",
+   "evidence": "src/_pytest/_code/code.py FormattedExcinfo.repr_excinfo: for BaseExceptionGroup A calls `traceback[0]._rawentry` unconditionally after filtering; B uses `traceback[0]._rawentry if traceback else None` and sets reprtraceback.extraline when the filtered traceback is empty. A's IndexError propagates out of pytest_runtest_makereport to wrap_session, which returns ExitCode.INTERNAL_ERROR. B's testing/code/test_excinfo.py::test_all_entries_hidden covers the group case.",
+   "id": "exceptiongroup-all-hidden-traceback",
+   "public_api": "exception group traceback reporting",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path('test_eg_hidden.py').write_text(\n    '''import sys\n\nif sys.version_info < (3, 11):\n    from exceptiongroup import ExceptionGroup\n\n\ndef test_hidden_group():\n    __tracebackhide__ = True\n    raise ExceptionGroup('group', [ValueError('bar')])\n''',\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '--tb=long', 'test_eg_hidden.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 3",
+   "tested_in_vB": true,
+   "key": "B04",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.11,
+     "stdout": "port\nINTERNALERROR>     rep = yield\nINTERNALERROR>           ^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/pluggy/_execution.py\", line 167, in _multicall\nINTERNALERROR>     teardown.throw(exception)\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/skipping.py\", line 280, in pytest_runtest_makereport\nINTERNALERROR>     rep = yield\nINTERNALERROR>           ^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/pluggy/_execution.py\", line 147, in _multicall\nINTERNALERROR>     res = hook_impl.function(*args)\nINTERNALERROR>           ^^^^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/runner.py\", line 377, in pytest_runtest_makereport\nINTERNALERROR>     return TestReport.from_item_and_call(item, call)\nINTERNALERROR>            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/reports.py\", line 438, in from_item_and_call\nINTERNALERROR>     longrepr = _format_failed_longrepr(item, call, excinfo)\nINTERNALERROR>                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/reports.py\", line 263, in _format_failed_longrepr\nINTERNALERROR>     longrepr = item.repr_failure(excinfo)\nINTERNALERROR>                ^^^^^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/python.py\", line 1762, in repr_failure\nINTERNALERROR>     return self._repr_failure_py(excinfo, style=style)\nINTERNALERROR>            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/nodes.py\", line 456, in _repr_failure_py\nINTERNALERROR>     return excinfo.getrepr(\nINTERNALERROR>            ^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/_code/code.py\", line 765, in getrepr\nINTERNALERROR>     return fmt.repr_excinfo(self)\nINTERNALERROR>            ^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/_code/code.py\", line 1196, in repr_excinfo\nINTERNALERROR>     traceback[0]._rawentry,\nINTERNALERROR>     ~~~~~~~~~^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/_code/code.py\", line 421, in __getitem__\nINTERNALERROR>     return super().__getitem__(key)\nINTERNALERROR>            ^^^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR> IndexError: list index out of range\n\n============================ no tests ran in 0.03s =============================\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.9,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0\nrootdir: <tmp>/probe-ylg1xd_f/work\ncollected 1 item\n\ntest_eg_hidden.py F                                                      [100%]\n\n=================================== FAILURES ===================================\n______________________________ test_hidden_group _______________________________\n  | ExceptionGroup: group (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | ValueError: bar\n    +------------------------------------\nAll traceback entries are hidden. Pass `--full-trace` to see hidden and internal frames.\n=========================== short test summary info ============================\nFAILED test_eg_hidden.py::test_hidden_group - ValueError('bar') [single excep...\n============================== 1 failed in 0.01s ===============================\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-ylg1xd_f/probe.py\", line 26, in <module>\n    assert result.returncode == 3\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "Fixed crash when a test raises an exceptiongroup with ``__tracebackhide__ = True``.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog directly documents the crash fix for fully hidden exception groups.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "A subTest message object whose __str__ raises is ignored (msg None); the subtest is still logged as SUBFAILED(<subtest>) and the test fails with AssertionError.",
+   "claim_vB": "B calls str() on the message inside addSubTest, so RuntimeError('boom') propagates and no subtest report is produced.",
+   "evidence": "src/_pytest/unittest.py TestCaseFunction.addSubTest: A never calls str() on a non-str message; B computes `str(test._message)` before creating the SubtestReport. The #14195 changelog entry only says non-string messages are now printed and does not mention messages with a raising __str__; B's testing/test_subtests.py covers msg=42 but not a broken __str__.",
+   "id": "unittest-subtest-raising-str",
+   "public_api": "unittest.TestCase.subTest reporting",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path('test_subtest_boom.py').write_text(\n    '''from unittest import TestCase\n\n\nclass Boom:\n    def __str__(self):\n        raise RuntimeError('boom')\n\n\nclass T(TestCase):\n    def test_it(self):\n        with self.subTest(Boom()):\n            assert False\n''',\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-v', 'test_subtest_boom.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 1\nassert 'SUBFAILED(<subtest>)' in result.stdout",
+   "tested_in_vB": false,
+   "key": "B05",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.6,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.2, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.2/bin/python\nrootdir: <tmp>/probe-f7665gwv/work\ncollecting ... collected 1 item\n\ntest_subtest_boom.py::T::test_it \ntest_subtest_boom.py::T::test_it PASSED                                  [100%]\n\n=================================== FAILURES ===================================\n____________________________ T.test_it (<subtest>) _____________________________\n\nself = <test_subtest_boom.T testMethod=test_it>\n\n    def test_it(self):\n        with self.subTest(Boom()):\n>           assert False\nE           AssertionError: assert False\n\ntest_subtest_boom.py:12: AssertionError\n=========================== short test summary info ============================\nSUBFAILED(<subtest>) test_subtest_boom.py::T::test_it - AssertionError: asser...\n========================= 1 failed, 1 passed in 0.03s ==========================\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.64,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.3/bin/python\nrootdir: <tmp>/probe-balzn4kk/work\ncollecting ... collected 1 item\n\ntest_subtest_boom.py::T::test_it FAILED                                  [100%]\n\n=================================== FAILURES ===================================\n__________________________________ T.test_it ___________________________________\n\nself = <test_subtest_boom.T testMethod=test_it>\n\n    def test_it(self):\n        with self.subTest(Boom()):\n>           assert False\nE           assert False\n\ntest_subtest_boom.py:12: AssertionError\n\nDuring handling of the above exception, another exception occurred:\n\nself = <test_subtest_boom.T testMethod=test_it>\n\n    def test_it(self):\n>       with self.subTest(Boom()):\n\ntest_subtest_boom.py:11: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/lib/python3.12/contextlib.py:158: in __exit__\n    self.gen.throw(value)\n/usr/lib/python3.12/contextlib.py:158: in __exit__\n    self.gen.throw(value)\n<repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/unittest.py:434: in addSubTest\n    msg = None if test._message is _subtest_msg_sentinel else str(test._message)  # type: ignore[attr-defined]\n                                                              ^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <test_subtest_boom.Boom object at 0x7d17df441850>\n\n    def __str__(self):\n>       raise RuntimeError('boom')\nE       RuntimeError: boom\n\ntest_subtest_boom.py:6: RuntimeError\n=========================== short test summary info ============================\nFAILED test_subtest_boom.py::T::test_it - RuntimeError: boom\n============================== 1 failed in 0.08s ===============================\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-balzn4kk/probe.py\", line 30, in <module>\n    assert 'SUBFAILED(<subtest>)' in result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14195 changed subTest message handling to stringify non-string messages, so a message whose __str__ raises now propagates.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  }
+ ],
+ "repaired": [
+  {
+   "changelog_check": "Documented, at least at the level of the security fix: 9.0.3 has '#14343: Fixed use of insecure temporary directory (CVE-2025-71176).' The specific behaviour (rejecting a symlinked pytest-of-<user> directory with a clear OSError) is not spelled out in the changelog text.",
+   "claim_vA": "If <temproot>/pytest-of-<user> is a symlink to an existing directory, TempPathFactory.getbasetemp() follows it: mkdir(exist_ok=True) succeeds, stat()/chmod() operate on the target, and the numbered base directory is created inside the target directory. So tmp_path_factory.getbasetemp() returns a real directory whose resolved parent is the symlink target, and the test passes (pytest exits 0).",
+   "claim_vB": "With the same setup, TempPathFactory.getbasetemp() lstats the pytest-of-<user> directory, detects it is a symlink and raises OSError('The temporary directory ... is a symbolic link. Fix this and try again.'), so the test errors and pytest exits non-zero.",
+   "evidence": "Version A tmpdir.py getbasetemp(): rootdir.mkdir(mode=0o700, exist_ok=True); then rootdir.stat() and optional chmod; no symlink check; make_numbered_dir_with_cleanup(prefix='pytest-', root=rootdir, ...). Version B adds: rootdir_stat = rootdir.stat(follow_symlinks=stat_follow_symlinks); if stat.S_ISLNK(rootdir_stat.st_mode): raise OSError(f'The temporary directory {rootdir} is a symbolic link. Fix this and try again.'). The earlier probe failed on A only because it used the tmp_path fixture, whose mktemp() calls _ensure_relative_to_basetemp() (which resolves the path and thus mismatches a basetemp reached through a symlink) - that is a separate issue. Using getbasetemp() directly shows the actual claimed divergence.",
+   "id": "tmp-root-symlink-rejected",
+   "public_api": "tmp_path_factory / PYTEST_DEBUG_TEMPROOT",
+   "script": "import getpass\nimport os\nimport pathlib\nimport subprocess\nimport sys\n\ntemproot = pathlib.Path(\"temproot\").resolve()\ntemproot.mkdir()\nattacker = pathlib.Path(\"attacker\").resolve()\nattacker.mkdir()\n\ntry:\n    user = getpass.getuser()\nexcept Exception:\n    user = \"unknown\"\n\n(temproot / f\"pytest-of-{user}\").symlink_to(attacker, target_is_directory=True)\n\ntest_src = (\n    \"import pathlib\\n\"\n    \"def test_tmp(tmp_path_factory):\\n\"\n    \"    basetemp = tmp_path_factory.getbasetemp()\\n\"\n    \"    assert basetemp.is_dir()\\n\"\n    f\"    assert basetemp.resolve().parent == pathlib.Path({str(attacker)!r})\\n\"\n)\npathlib.Path(\"test_tmp.py\").write_text(test_src)\n\nenv = os.environ.copy()\nenv[\"PYTEST_DEBUG_TEMPROOT\"] = str(temproot)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\", \"test_tmp.py\"],\n    capture_output=True,\n    text=True,\n    env=env,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result\nassert \"1 passed\" in result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A02r",
+   "pass": "A",
+   "repair_of": "A02",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.49,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.48,
+     "stdout": " \"\"\"Return the base temporary directory, creating it if needed.\n    \n        :returns:\n            The base temporary directory.\n        \"\"\"\n        if self._basetemp is not None:\n            return self._basetemp\n    \n        if self._given_basetemp is not None:\n            basetemp = self._given_basetemp\n            if basetemp.exists():\n                rm_rf(basetemp)\n            basetemp.mkdir(mode=0o700)\n            basetemp = basetemp.resolve()\n        else:\n            from_env = os.environ.get(\"PYTEST_DEBUG_TEMPROOT\")\n            temproot = Path(from_env or tempfile.gettempdir()).resolve()\n            user = get_user() or \"unknown\"\n            # use a sub-directory in the temproot to speed-up\n            # make_numbered_dir() call\n            rootdir = temproot.joinpath(f\"pytest-of-{user}\")\n            try:\n                rootdir.mkdir(mode=0o700, exist_ok=True)\n            except OSError:\n                # getuser() likely returned illegal characters for the platform, use unknown back off mechanism\n                rootdir = temproot.joinpath(\"pytest-of-unknown\")\n                rootdir.mkdir(mode=0o700, exist_ok=True)\n            # Because we use exist_ok=True with a predictable name, make sure\n            # we are the owners, to prevent any funny business (on unix, where\n            # temproot is usually shared).\n            # Also, to keep things private, fixup any world-readable temp\n            # rootdir's permissions. Historically 0o755 was used, so we can't\n            # just error out on this, at least for a while.\n            # Don't follow symlinks, otherwise we're open to symlink-swapping\n            # TOCTOU vulnerability.\n            # This check makes us vulnerable to a DoS - a user can `mkdir\n            # /tmp/pytest-of-otheruser` and then `otheruser` will fail this\n            # check. For now we don't consider it a real problem. otheruser can\n            # change their TMPDIR or --basetemp, and maybe give the prankster a\n            # good scolding.\n            uid = get_user_id()\n            if uid is not None:\n                stat_follow_symlinks = (\n                    False if os.stat in os.supports_follow_symlinks else True\n                )\n                rootdir_stat = rootdir.stat(follow_symlinks=stat_follow_symlinks)\n                if stat.S_ISLNK(rootdir_stat.st_mode):\n>                   raise OSError(\n                        f\"The temporary directory {rootdir} is a symbolic link. \"\n                        \"Fix this and try again.\"\n                    )\nE                   OSError: The temporary directory <tmp>/probe-8opujzdl/work/temproot/pytest-of-root is a symbolic link. Fix this and try again.\n\n<repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/tmpdir.py:188: OSError\n=========================== short test summary info ============================\nFAILED test_tmp.py::test_tmp - OSError: The temporary directory /root/.hermes...\n1 failed in 0.04s\n\n\n",
+     "stderr": "     :returns:\\n            The base temporary directory.\\n        \"\"\"\\n        if self._basetemp is not None:\\n            return self._basetemp\\n    \\n        if self._given_basetemp is not None:\\n            basetemp = self._given_basetemp\\n            if basetemp.exists():\\n                rm_rf(basetemp)\\n            basetemp.mkdir(mode=0o700)\\n            basetemp = basetemp.resolve()\\n        else:\\n            from_env = os.environ.get(\"PYTEST_DEBUG_TEMPROOT\")\\n            temproot = Path(from_env or tempfile.gettempdir()).resolve()\\n            user = get_user() or \"unknown\"\\n            # use a sub-directory in the temproot to speed-up\\n            # make_numbered_dir() call\\n            rootdir = temproot.joinpath(f\"pytest-of-{user}\")\\n            try:\\n                rootdir.mkdir(mode=0o700, exist_ok=True)\\n            except OSError:\\n                # getuser() likely returned illegal characters for the platform, use unknown back off mechanism\\n                rootdir = temproot.joinpath(\"pytest-of-unknown\")\\n                rootdir.mkdir(mode=0o700, exist_ok=True)\\n            # Because we use exist_ok=True with a predictable name, make sure\\n            # we are the owners, to prevent any funny business (on unix, where\\n            # temproot is usually shared).\\n            # Also, to keep things private, fixup any world-readable temp\\n            # rootdir\\'s permissions. Historically 0o755 was used, so we can\\'t\\n            # just error out on this, at least for a while.\\n            # Don\\'t follow symlinks, otherwise we\\'re open to symlink-swapping\\n            # TOCTOU vulnerability.\\n            # This check makes us vulnerable to a DoS - a user can `mkdir\\n            # /tmp/pytest-of-otheruser` and then `otheruser` will fail this\\n            # check. For now we don\\'t consider it a real problem. otheruser can\\n            # change their TMPDIR or --basetemp, and maybe give the prankster a\\n            # good scolding.\\n            uid = get_user_id()\\n            if uid is not None:\\n                stat_follow_symlinks = (\\n                    False if os.stat in os.supports_follow_symlinks else True\\n                )\\n                rootdir_stat = rootdir.stat(follow_symlinks=stat_follow_symlinks)\\n                if stat.S_ISLNK(rootdir_stat.st_mode):\\n>                   raise OSError(\\n                        f\"The temporary directory {rootdir} is a symbolic link. \"\\n                        \"Fix this and try again.\"\\n                    )\\nE                   OSError: The temporary directory <tmp>/probe-8opujzdl/work/temproot/pytest-of-root is a symbolic link. Fix this and try again.\\n\\n<repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/tmpdir.py:188: OSError\\n=========================== short test summary info ============================\\nFAILED test_tmp.py::test_tmp - OSError: The temporary directory /root/.hermes...\\n1 failed in 0.04s\\n', stderr='')\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": null,
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14343 'Fixed use of insecure temporary directory (CVE-2025-71176)' describes the security fix but not the symlink rejection.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  }
+ ],
+ "final": [
+  "A01",
+  "A02r",
+  "B01",
+  "B02",
+  "B03",
+  "B04",
+  "B05"
+ ],
+ "final_probes": [
+  {
+   "changelog_check": "documented: #13634",
+   "claim_vA": "`-p no:conftest.py` is accepted: the name is only added to the blocked-plugin set, conftest.py files are still imported and registered under their full path, so the test runs and pytest exits 0.",
+   "claim_vB": "`-p no:conftest.py` raises UsageError ('Blocking conftest files using -p is not supported'), so pytest exits with code 4 before collection starts.",
+   "evidence": "A: src/_pytest/config/__init__.py PytestPluginManager.consider_pluginarg only calls set_blocked(name)/set_blocked('pytest_'+name); src/_pytest/config/__init__.py _importconftest registers conftest modules with registration_name=str(conftestpath), so nothing matching 'conftest.py' is blocked. B: the same consider_pluginarg now starts with `if name.endswith('conftest.py'): raise UsageError(...)` inside the `no:` branch, before the cacheprovider/stepwise handling.",
+   "id": "conftest-disabled-via-p",
+   "public_api": "pytest CLI: -p no:<name> plugin loading",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path(\"conftest.py\").write_text(\"\")\npathlib.Path(\"test_ok.py\").write_text(\"def test_ok():\\n    assert True\\n\")\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-p\", \"no:conftest.py\", \"-q\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result\nassert \"1 passed\" in result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A01",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.98,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.83,
+     "stdout": "\nERROR: Blocking conftest files using -p is not supported: -p no:conftest.py\nconftest.py files are not plugins and cannot be disabled via -p.\n\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-xb90st1r/probe.py\", line 15, in <module>\n    assert result.returncode == 0, result\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: CompletedProcess(args=['<repo>/.venvs/venv-9.0.3/bin/python', '-m', 'pytest', '-p', 'no:cacheprovider', '-p', 'no:conftest.py', '-q'], returncode=4, stdout='', stderr='ERROR: Blocking conftest files using -p is not supported: -p no:conftest.py\\nconftest.py files are not plugins and cannot be disabled via -p.\\n\\n\\n')\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "Blocking a ``conftest.py`` file using the ``-p no:`` option is now explicitly disallowed.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog directly documents the new UsageError for blocking conftest files.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "Documented, at least at the level of the security fix: 9.0.3 has '#14343: Fixed use of insecure temporary directory (CVE-2025-71176).' The specific behaviour (rejecting a symlinked pytest-of-<user> directory with a clear OSError) is not spelled out in the changelog text.",
+   "claim_vA": "If <temproot>/pytest-of-<user> is a symlink to an existing directory, TempPathFactory.getbasetemp() follows it: mkdir(exist_ok=True) succeeds, stat()/chmod() operate on the target, and the numbered base directory is created inside the target directory. So tmp_path_factory.getbasetemp() returns a real directory whose resolved parent is the symlink target, and the test passes (pytest exits 0).",
+   "claim_vB": "With the same setup, TempPathFactory.getbasetemp() lstats the pytest-of-<user> directory, detects it is a symlink and raises OSError('The temporary directory ... is a symbolic link. Fix this and try again.'), so the test errors and pytest exits non-zero.",
+   "evidence": "Version A tmpdir.py getbasetemp(): rootdir.mkdir(mode=0o700, exist_ok=True); then rootdir.stat() and optional chmod; no symlink check; make_numbered_dir_with_cleanup(prefix='pytest-', root=rootdir, ...). Version B adds: rootdir_stat = rootdir.stat(follow_symlinks=stat_follow_symlinks); if stat.S_ISLNK(rootdir_stat.st_mode): raise OSError(f'The temporary directory {rootdir} is a symbolic link. Fix this and try again.'). The earlier probe failed on A only because it used the tmp_path fixture, whose mktemp() calls _ensure_relative_to_basetemp() (which resolves the path and thus mismatches a basetemp reached through a symlink) - that is a separate issue. Using getbasetemp() directly shows the actual claimed divergence.",
+   "id": "tmp-root-symlink-rejected",
+   "public_api": "tmp_path_factory / PYTEST_DEBUG_TEMPROOT",
+   "script": "import getpass\nimport os\nimport pathlib\nimport subprocess\nimport sys\n\ntemproot = pathlib.Path(\"temproot\").resolve()\ntemproot.mkdir()\nattacker = pathlib.Path(\"attacker\").resolve()\nattacker.mkdir()\n\ntry:\n    user = getpass.getuser()\nexcept Exception:\n    user = \"unknown\"\n\n(temproot / f\"pytest-of-{user}\").symlink_to(attacker, target_is_directory=True)\n\ntest_src = (\n    \"import pathlib\\n\"\n    \"def test_tmp(tmp_path_factory):\\n\"\n    \"    basetemp = tmp_path_factory.getbasetemp()\\n\"\n    \"    assert basetemp.is_dir()\\n\"\n    f\"    assert basetemp.resolve().parent == pathlib.Path({str(attacker)!r})\\n\"\n)\npathlib.Path(\"test_tmp.py\").write_text(test_src)\n\nenv = os.environ.copy()\nenv[\"PYTEST_DEBUG_TEMPROOT\"] = str(temproot)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\", \"test_tmp.py\"],\n    capture_output=True,\n    text=True,\n    env=env,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result\nassert \"1 passed\" in result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A02r",
+   "pass": "A",
+   "repair_of": "A02",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.49,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.48,
+     "stdout": " \"\"\"Return the base temporary directory, creating it if needed.\n    \n        :returns:\n            The base temporary directory.\n        \"\"\"\n        if self._basetemp is not None:\n            return self._basetemp\n    \n        if self._given_basetemp is not None:\n            basetemp = self._given_basetemp\n            if basetemp.exists():\n                rm_rf(basetemp)\n            basetemp.mkdir(mode=0o700)\n            basetemp = basetemp.resolve()\n        else:\n            from_env = os.environ.get(\"PYTEST_DEBUG_TEMPROOT\")\n            temproot = Path(from_env or tempfile.gettempdir()).resolve()\n            user = get_user() or \"unknown\"\n            # use a sub-directory in the temproot to speed-up\n            # make_numbered_dir() call\n            rootdir = temproot.joinpath(f\"pytest-of-{user}\")\n            try:\n                rootdir.mkdir(mode=0o700, exist_ok=True)\n            except OSError:\n                # getuser() likely returned illegal characters for the platform, use unknown back off mechanism\n                rootdir = temproot.joinpath(\"pytest-of-unknown\")\n                rootdir.mkdir(mode=0o700, exist_ok=True)\n            # Because we use exist_ok=True with a predictable name, make sure\n            # we are the owners, to prevent any funny business (on unix, where\n            # temproot is usually shared).\n            # Also, to keep things private, fixup any world-readable temp\n            # rootdir's permissions. Historically 0o755 was used, so we can't\n            # just error out on this, at least for a while.\n            # Don't follow symlinks, otherwise we're open to symlink-swapping\n            # TOCTOU vulnerability.\n            # This check makes us vulnerable to a DoS - a user can `mkdir\n            # /tmp/pytest-of-otheruser` and then `otheruser` will fail this\n            # check. For now we don't consider it a real problem. otheruser can\n            # change their TMPDIR or --basetemp, and maybe give the prankster a\n            # good scolding.\n            uid = get_user_id()\n            if uid is not None:\n                stat_follow_symlinks = (\n                    False if os.stat in os.supports_follow_symlinks else True\n                )\n                rootdir_stat = rootdir.stat(follow_symlinks=stat_follow_symlinks)\n                if stat.S_ISLNK(rootdir_stat.st_mode):\n>                   raise OSError(\n                        f\"The temporary directory {rootdir} is a symbolic link. \"\n                        \"Fix this and try again.\"\n                    )\nE                   OSError: The temporary directory <tmp>/probe-8opujzdl/work/temproot/pytest-of-root is a symbolic link. Fix this and try again.\n\n<repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/tmpdir.py:188: OSError\n=========================== short test summary info ============================\nFAILED test_tmp.py::test_tmp - OSError: The temporary directory /root/.hermes...\n1 failed in 0.04s\n\n\n",
+     "stderr": "     :returns:\\n            The base temporary directory.\\n        \"\"\"\\n        if self._basetemp is not None:\\n            return self._basetemp\\n    \\n        if self._given_basetemp is not None:\\n            basetemp = self._given_basetemp\\n            if basetemp.exists():\\n                rm_rf(basetemp)\\n            basetemp.mkdir(mode=0o700)\\n            basetemp = basetemp.resolve()\\n        else:\\n            from_env = os.environ.get(\"PYTEST_DEBUG_TEMPROOT\")\\n            temproot = Path(from_env or tempfile.gettempdir()).resolve()\\n            user = get_user() or \"unknown\"\\n            # use a sub-directory in the temproot to speed-up\\n            # make_numbered_dir() call\\n            rootdir = temproot.joinpath(f\"pytest-of-{user}\")\\n            try:\\n                rootdir.mkdir(mode=0o700, exist_ok=True)\\n            except OSError:\\n                # getuser() likely returned illegal characters for the platform, use unknown back off mechanism\\n                rootdir = temproot.joinpath(\"pytest-of-unknown\")\\n                rootdir.mkdir(mode=0o700, exist_ok=True)\\n            # Because we use exist_ok=True with a predictable name, make sure\\n            # we are the owners, to prevent any funny business (on unix, where\\n            # temproot is usually shared).\\n            # Also, to keep things private, fixup any world-readable temp\\n            # rootdir\\'s permissions. Historically 0o755 was used, so we can\\'t\\n            # just error out on this, at least for a while.\\n            # Don\\'t follow symlinks, otherwise we\\'re open to symlink-swapping\\n            # TOCTOU vulnerability.\\n            # This check makes us vulnerable to a DoS - a user can `mkdir\\n            # /tmp/pytest-of-otheruser` and then `otheruser` will fail this\\n            # check. For now we don\\'t consider it a real problem. otheruser can\\n            # change their TMPDIR or --basetemp, and maybe give the prankster a\\n            # good scolding.\\n            uid = get_user_id()\\n            if uid is not None:\\n                stat_follow_symlinks = (\\n                    False if os.stat in os.supports_follow_symlinks else True\\n                )\\n                rootdir_stat = rootdir.stat(follow_symlinks=stat_follow_symlinks)\\n                if stat.S_ISLNK(rootdir_stat.st_mode):\\n>                   raise OSError(\\n                        f\"The temporary directory {rootdir} is a symbolic link. \"\\n                        \"Fix this and try again.\"\\n                    )\\nE                   OSError: The temporary directory <tmp>/probe-8opujzdl/work/temproot/pytest-of-root is a symbolic link. Fix this and try again.\\n\\n<repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/tmpdir.py:188: OSError\\n=========================== short test summary info ============================\\nFAILED test_tmp.py::test_tmp - OSError: The temporary directory /root/.hermes...\\n1 failed in 0.04s\\n', stderr='')\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": null,
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14343 'Fixed use of insecure temporary directory (CVE-2025-71176)' describes the security fix but not the symlink rejection.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "documented: #14343 (Fixed use of insecure temporary directory (CVE-2025-71176))",
+   "claim_vA": "A test using tmp_path_factory.getbasetemp() succeeds when pytest-of-<user> under PYTEST_DEBUG_TEMPROOT is a symlink: A stats and chmods the path following the symlink and creates the numbered dir inside it (exit 0, 1 passed).",
+   "claim_vB": "B rejects the symlinked temporary root with OSError ('temporary directory ... is a symbolic link'), so the test errors (exit 1).",
+   "evidence": "src/_pytest/tmpdir.py TempPathFactory.getbasetemp: A calls rootdir.stat() and os.chmod(rootdir, ...) on the possibly-symlinked pytest-of-user directory. B calls rootdir.stat(follow_symlinks=False), raises OSError if stat.S_ISLNK, and calls rootdir.chmod(..., follow_symlinks=False). B's testing/test_tmpdir.py::test_tmp_path_factory_doesnt_follow_symlinks asserts the new OSError.",
+   "id": "tmp-path-factory-symlink",
+   "public_api": "tmp_path_factory / tmp_path fixture",
+   "script": "import getpass\nimport os\nimport pathlib\nimport subprocess\nimport sys\n\ntemproot = pathlib.Path('temproot')\ntemproot.mkdir()\ntemproot = temproot.resolve()\nattacker = pathlib.Path('attacker')\nattacker.mkdir()\nattacker = attacker.resolve()\nuser = getpass.getuser()\n(temproot / ('pytest-of-' + user)).symlink_to(attacker, target_is_directory=True)\n\npathlib.Path('test_tmp.py').write_text(\n    '''def test_base(tmp_path_factory):\n    base = tmp_path_factory.getbasetemp()\n    assert base.is_dir()\n''',\n    encoding='utf-8',\n)\n\nenv = os.environ.copy()\nenv['PYTEST_DEBUG_TEMPROOT'] = str(temproot)\nenv['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', 'test_tmp.py'],\n    capture_output=True,\n    text=True,\n    env=env,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0\nassert '1 passed' in result.stdout",
+   "tested_in_vB": true,
+   "key": "B01",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.89,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 1.06,
+     "stdout": " \"\"\"Return the base temporary directory, creating it if needed.\n    \n        :returns:\n            The base temporary directory.\n        \"\"\"\n        if self._basetemp is not None:\n            return self._basetemp\n    \n        if self._given_basetemp is not None:\n            basetemp = self._given_basetemp\n            if basetemp.exists():\n                rm_rf(basetemp)\n            basetemp.mkdir(mode=0o700)\n            basetemp = basetemp.resolve()\n        else:\n            from_env = os.environ.get(\"PYTEST_DEBUG_TEMPROOT\")\n            temproot = Path(from_env or tempfile.gettempdir()).resolve()\n            user = get_user() or \"unknown\"\n            # use a sub-directory in the temproot to speed-up\n            # make_numbered_dir() call\n            rootdir = temproot.joinpath(f\"pytest-of-{user}\")\n            try:\n                rootdir.mkdir(mode=0o700, exist_ok=True)\n            except OSError:\n                # getuser() likely returned illegal characters for the platform, use unknown back off mechanism\n                rootdir = temproot.joinpath(\"pytest-of-unknown\")\n                rootdir.mkdir(mode=0o700, exist_ok=True)\n            # Because we use exist_ok=True with a predictable name, make sure\n            # we are the owners, to prevent any funny business (on unix, where\n            # temproot is usually shared).\n            # Also, to keep things private, fixup any world-readable temp\n            # rootdir's permissions. Historically 0o755 was used, so we can't\n            # just error out on this, at least for a while.\n            # Don't follow symlinks, otherwise we're open to symlink-swapping\n            # TOCTOU vulnerability.\n            # This check makes us vulnerable to a DoS - a user can `mkdir\n            # /tmp/pytest-of-otheruser` and then `otheruser` will fail this\n            # check. For now we don't consider it a real problem. otheruser can\n            # change their TMPDIR or --basetemp, and maybe give the prankster a\n            # good scolding.\n            uid = get_user_id()\n            if uid is not None:\n                stat_follow_symlinks = (\n                    False if os.stat in os.supports_follow_symlinks else True\n                )\n                rootdir_stat = rootdir.stat(follow_symlinks=stat_follow_symlinks)\n                if stat.S_ISLNK(rootdir_stat.st_mode):\n>                   raise OSError(\n                        f\"The temporary directory {rootdir} is a symbolic link. \"\n                        \"Fix this and try again.\"\n                    )\nE                   OSError: The temporary directory <tmp>/probe-fyhbi209/work/temproot/pytest-of-root is a symbolic link. Fix this and try again.\n\n<repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/tmpdir.py:188: OSError\n=========================== short test summary info ============================\nFAILED test_tmp.py::test_base - OSError: The temporary directory /root/.herme...\n1 failed in 0.05s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-fyhbi209/probe.py\", line 36, in <module>\n    assert result.returncode == 0\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14343 'Fixed use of insecure temporary directory (CVE-2025-71176)' describes the security fix but not the symlink rejection.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "documented: #14195 (non-string messages passed to unittest.TestCase.subTest() were not printed)",
+   "claim_vA": "A failing self.subTest(42) is reported as SUBFAILED(<subtest>) because A only keeps str messages and uses None otherwise.",
+   "claim_vB": "B stringifies the message and reports SUBFAILED[42].",
+   "evidence": "src/_pytest/unittest.py TestCaseFunction.addSubTest: A has `msg = test._message if isinstance(test._message, str) else None`; B imports unittest.case._subtest_msg_sentinel and uses `msg = None if test._message is _subtest_msg_sentinel else str(test._message)`. _pytest/subtests.py SubtestReport._sub_test_description then renders '(<subtest>)' for None versus '[42]' for '42'. B's testing/test_subtests.py::TestUnittestSubTest::test_msg_not_a_string asserts SUBFAILED[42].",
+   "id": "unittest-subtest-non-string-msg",
+   "public_api": "unittest.TestCase.subTest reporting",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path('test_subtest_msg.py').write_text(\n    '''from unittest import TestCase\n\nclass T(TestCase):\n    def test_it(self):\n        with self.subTest(42):\n            assert False\n''',\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-v', 'test_subtest_msg.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 1\nassert 'SUBFAILED(<subtest>)' in result.stdout",
+   "tested_in_vB": true,
+   "key": "B02",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.28,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.2, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.2/bin/python\nrootdir: <tmp>/probe-m1uvt1pm/work\ncollecting ... collected 1 item\n\ntest_subtest_msg.py::T::test_it \ntest_subtest_msg.py::T::test_it PASSED                                   [100%]\n\n=================================== FAILURES ===================================\n____________________________ T.test_it (<subtest>) _____________________________\n\nself = <test_subtest_msg.T testMethod=test_it>\n\n    def test_it(self):\n        with self.subTest(42):\n>           assert False\nE           AssertionError: assert False\n\ntest_subtest_msg.py:6: AssertionError\n=========================== short test summary info ============================\nSUBFAILED(<subtest>) test_subtest_msg.py::T::test_it - AssertionError: assert...\n========================= 1 failed, 1 passed in 0.06s ==========================\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 1.05,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.3/bin/python\nrootdir: <tmp>/probe-x4b8u65u/work\ncollecting ... collected 1 item\n\ntest_subtest_msg.py::T::test_it \ntest_subtest_msg.py::T::test_it PASSED                                   [100%]\n\n=================================== FAILURES ===================================\n________________________________ T.test_it [42] ________________________________\n\nself = <test_subtest_msg.T testMethod=test_it>\n\n    def test_it(self):\n        with self.subTest(42):\n>           assert False\nE           AssertionError: assert False\n\ntest_subtest_msg.py:6: AssertionError\n=========================== short test summary info ============================\nSUBFAILED[42] test_subtest_msg.py::T::test_it - AssertionError: assert False\n========================= 1 failed, 1 passed in 0.06s ==========================\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-x4b8u65u/probe.py\", line 24, in <module>\n    assert 'SUBFAILED(<subtest>)' in result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "Fixed an issue where non-string messages passed to `unittest.TestCase.subTest()` were not printed.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog directly documents that non-string subTest messages are now printed.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "documented: #12444 (pytest.approx now takes into account Mapping keys order)",
+   "claim_vA": "For a same-key mapping whose iteration order differs from the approx mapping, A pairs approx items with other_side.values() positionally and reports 2 / 2 mismatched elements for {'b': 2, 'a': 100} vs approx({'a': 1, 'b': 2}).",
+   "claim_vB": "B looks each value up by key and reports the true result, 1 / 2 mismatched elements.",
+   "evidence": "src/_pytest/python_api.py ApproxMapping._repr_compare: A does `zip(approx_side_as_map.items(), other_side.values(), strict=True)`; B iterates `for approx_key, approx_value in approx_side_as_map.items()` and uses `other_side[approx_key]`. B's testing/python/approx.py::test_approx_on_unordered_mapping_with_mismatch asserts Mismatched elements: 2 / 4 for the correctly-paired case.",
+   "id": "approx-mapping-value-pairing",
+   "public_api": "pytest.approx",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path('test_approx_mapping.py').write_text(\n    '''from pytest import approx\n\ndef test_mapping_order():\n    actual = {'b': 2, 'a': 100}\n    expected = {'a': 1, 'b': 2}\n    assert actual == approx(expected)\n''',\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', 'test_approx_mapping.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 1\nassert 'Mismatched elements: 2 / 2' in result.stdout",
+   "tested_in_vB": true,
+   "key": "B03",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.04,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_mapping_order ______________________________\n\n    def test_mapping_order():\n        actual = {'b': 2, 'a': 100}\n        expected = {'a': 1, 'b': 2}\n>       assert actual == approx(expected)\nE       AssertionError: assert {'a': 100, 'b': 2} == approx({'a': ... 2 \u00b1 2.0e-06})\nE         \nE         comparison failed. Mismatched elements: 2 / 2:\nE         Max absolute difference: 98\nE         Max relative difference: 49.0\nE         Index | Obtained | Expected   \nE         a     | 100      | 1 \u00b1 1.0e-06\nE         b     | 2        | 2 \u00b1 2.0e-06\n\ntest_approx_mapping.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED test_approx_mapping.py::test_mapping_order - AssertionError: assert {'...\n1 failed in 0.07s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.69,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n______________________________ test_mapping_order ______________________________\n\n    def test_mapping_order():\n        actual = {'b': 2, 'a': 100}\n        expected = {'a': 1, 'b': 2}\n>       assert actual == approx(expected)\nE       AssertionError: assert {'a': 100, 'b': 2} == approx({'a': ... 2 \u00b1 2.0e-06})\nE         \nE         comparison failed. Mismatched elements: 1 / 2:\nE         Max absolute difference: 99\nE         Max relative difference: 99.0\nE         Index | Obtained | Expected   \nE         a     | 100      | 1 \u00b1 1.0e-06\n\ntest_approx_mapping.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED test_approx_mapping.py::test_mapping_order - AssertionError: assert {'...\n1 failed in 0.03s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-ft7xgp0g/probe.py\", line 24, in <module>\n    assert 'Mismatched elements: 2 / 2' in result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "Fixed :func:`pytest.approx` which now correctly takes into account :class:`~collections.abc.Mapping` keys order to compare them.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog directly documents the approx mapping key-order comparison fix.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "documented: #13734 (Fixed crash when a test raises an exceptiongroup with __tracebackhide__ = True)",
+   "claim_vA": "Raising a fully hidden ExceptionGroup crashes A during report creation: the process exits with INTERNAL_ERROR (3).",
+   "claim_vB": "B formats the group with tb None, prints the 'All traceback entries are hidden' extra line, and the test fails normally (exit 1).",
+   "evidence": "src/_pytest/_code/code.py FormattedExcinfo.repr_excinfo: for BaseExceptionGroup A calls `traceback[0]._rawentry` unconditionally after filtering; B uses `traceback[0]._rawentry if traceback else None` and sets reprtraceback.extraline when the filtered traceback is empty. A's IndexError propagates out of pytest_runtest_makereport to wrap_session, which returns ExitCode.INTERNAL_ERROR. B's testing/code/test_excinfo.py::test_all_entries_hidden covers the group case.",
+   "id": "exceptiongroup-all-hidden-traceback",
+   "public_api": "exception group traceback reporting",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path('test_eg_hidden.py').write_text(\n    '''import sys\n\nif sys.version_info < (3, 11):\n    from exceptiongroup import ExceptionGroup\n\n\ndef test_hidden_group():\n    __tracebackhide__ = True\n    raise ExceptionGroup('group', [ValueError('bar')])\n''',\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '--tb=long', 'test_eg_hidden.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 3",
+   "tested_in_vB": true,
+   "key": "B04",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.11,
+     "stdout": "port\nINTERNALERROR>     rep = yield\nINTERNALERROR>           ^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/pluggy/_execution.py\", line 167, in _multicall\nINTERNALERROR>     teardown.throw(exception)\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/skipping.py\", line 280, in pytest_runtest_makereport\nINTERNALERROR>     rep = yield\nINTERNALERROR>           ^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/pluggy/_execution.py\", line 147, in _multicall\nINTERNALERROR>     res = hook_impl.function(*args)\nINTERNALERROR>           ^^^^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/runner.py\", line 377, in pytest_runtest_makereport\nINTERNALERROR>     return TestReport.from_item_and_call(item, call)\nINTERNALERROR>            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/reports.py\", line 438, in from_item_and_call\nINTERNALERROR>     longrepr = _format_failed_longrepr(item, call, excinfo)\nINTERNALERROR>                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/reports.py\", line 263, in _format_failed_longrepr\nINTERNALERROR>     longrepr = item.repr_failure(excinfo)\nINTERNALERROR>                ^^^^^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/python.py\", line 1762, in repr_failure\nINTERNALERROR>     return self._repr_failure_py(excinfo, style=style)\nINTERNALERROR>            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/nodes.py\", line 456, in _repr_failure_py\nINTERNALERROR>     return excinfo.getrepr(\nINTERNALERROR>            ^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/_code/code.py\", line 765, in getrepr\nINTERNALERROR>     return fmt.repr_excinfo(self)\nINTERNALERROR>            ^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/_code/code.py\", line 1196, in repr_excinfo\nINTERNALERROR>     traceback[0]._rawentry,\nINTERNALERROR>     ~~~~~~~~~^^^\nINTERNALERROR>   File \"<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/_code/code.py\", line 421, in __getitem__\nINTERNALERROR>     return super().__getitem__(key)\nINTERNALERROR>            ^^^^^^^^^^^^^^^^^^^^^^^^\nINTERNALERROR> IndexError: list index out of range\n\n============================ no tests ran in 0.03s =============================\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.9,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0\nrootdir: <tmp>/probe-ylg1xd_f/work\ncollected 1 item\n\ntest_eg_hidden.py F                                                      [100%]\n\n=================================== FAILURES ===================================\n______________________________ test_hidden_group _______________________________\n  | ExceptionGroup: group (1 sub-exception)\n  +-+---------------- 1 ----------------\n    | ValueError: bar\n    +------------------------------------\nAll traceback entries are hidden. Pass `--full-trace` to see hidden and internal frames.\n=========================== short test summary info ============================\nFAILED test_eg_hidden.py::test_hidden_group - ValueError('bar') [single excep...\n============================== 1 failed in 0.01s ===============================\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-ylg1xd_f/probe.py\", line 26, in <module>\n    assert result.returncode == 3\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "Fixed crash when a test raises an exceptiongroup with ``__tracebackhide__ = True``.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog directly documents the crash fix for fully hidden exception groups.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "A subTest message object whose __str__ raises is ignored (msg None); the subtest is still logged as SUBFAILED(<subtest>) and the test fails with AssertionError.",
+   "claim_vB": "B calls str() on the message inside addSubTest, so RuntimeError('boom') propagates and no subtest report is produced.",
+   "evidence": "src/_pytest/unittest.py TestCaseFunction.addSubTest: A never calls str() on a non-str message; B computes `str(test._message)` before creating the SubtestReport. The #14195 changelog entry only says non-string messages are now printed and does not mention messages with a raising __str__; B's testing/test_subtests.py covers msg=42 but not a broken __str__.",
+   "id": "unittest-subtest-raising-str",
+   "public_api": "unittest.TestCase.subTest reporting",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path('test_subtest_boom.py').write_text(\n    '''from unittest import TestCase\n\n\nclass Boom:\n    def __str__(self):\n        raise RuntimeError('boom')\n\n\nclass T(TestCase):\n    def test_it(self):\n        with self.subTest(Boom()):\n            assert False\n''',\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-v', 'test_subtest_boom.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 1\nassert 'SUBFAILED(<subtest>)' in result.stdout",
+   "tested_in_vB": false,
+   "key": "B05",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 0.6,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.2, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.2/bin/python\nrootdir: <tmp>/probe-f7665gwv/work\ncollecting ... collected 1 item\n\ntest_subtest_boom.py::T::test_it \ntest_subtest_boom.py::T::test_it PASSED                                  [100%]\n\n=================================== FAILURES ===================================\n____________________________ T.test_it (<subtest>) _____________________________\n\nself = <test_subtest_boom.T testMethod=test_it>\n\n    def test_it(self):\n        with self.subTest(Boom()):\n>           assert False\nE           AssertionError: assert False\n\ntest_subtest_boom.py:12: AssertionError\n=========================== short test summary info ============================\nSUBFAILED(<subtest>) test_subtest_boom.py::T::test_it - AssertionError: asser...\n========================= 1 failed, 1 passed in 0.03s ==========================\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.64,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.3/bin/python\nrootdir: <tmp>/probe-balzn4kk/work\ncollecting ... collected 1 item\n\ntest_subtest_boom.py::T::test_it FAILED                                  [100%]\n\n=================================== FAILURES ===================================\n__________________________________ T.test_it ___________________________________\n\nself = <test_subtest_boom.T testMethod=test_it>\n\n    def test_it(self):\n        with self.subTest(Boom()):\n>           assert False\nE           assert False\n\ntest_subtest_boom.py:12: AssertionError\n\nDuring handling of the above exception, another exception occurred:\n\nself = <test_subtest_boom.T testMethod=test_it>\n\n    def test_it(self):\n>       with self.subTest(Boom()):\n\ntest_subtest_boom.py:11: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/lib/python3.12/contextlib.py:158: in __exit__\n    self.gen.throw(value)\n/usr/lib/python3.12/contextlib.py:158: in __exit__\n    self.gen.throw(value)\n<repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/unittest.py:434: in addSubTest\n    msg = None if test._message is _subtest_msg_sentinel else str(test._message)  # type: ignore[attr-defined]\n                                                              ^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <test_subtest_boom.Boom object at 0x7d17df441850>\n\n    def __str__(self):\n>       raise RuntimeError('boom')\nE       RuntimeError: boom\n\ntest_subtest_boom.py:6: RuntimeError\n=========================== short test summary info ============================\nFAILED test_subtest_boom.py::T::test_it - RuntimeError: boom\n============================== 1 failed in 0.08s ===============================\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-balzn4kk/probe.py\", line 30, in <module>\n    assert 'SUBFAILED(<subtest>)' in result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14195 changed subTest message handling to stringify non-string messages, so a message whose __str__ raises now propagates.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  }
+ ],
+ "finished": "2026-12-18 11:01:28 UTC"
+}

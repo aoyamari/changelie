@@ -1,0 +1,92 @@
+[
+ {
+  "changelog_check": "undocumented",
+  "claim_vA": "A module that exists but raises ImportError while being imported is turned into a skip (plus a PytestDeprecationWarning); the run exits 0 with '1 skipped'.",
+  "claim_vB": "exc_type now defaults to ModuleNotFoundError, so the ImportError is no longer caught and propagates out of the test, which fails (exit 1).",
+  "evidence": "src/_pytest/outcomes.py importorskip(): vA does `exc_type = ImportError` when exc_type is None and sets warn_on_import_error=True, so `except exc_type` catches the ImportError and raises Skipped(allow_module_level=True); vA's own comment says 'In pytest 9.1 this warning will become an error by default.' vB does `exc_type = ModuleNotFoundError`, so only a missing module is skipped and the same ImportError escapes the test. No 9.1.0 changelog entry mentions importorskip.",
+  "id": "importorskip-importerror-propagates",
+  "public_api": "pytest.importorskip",
+  "script": "import pathlib, subprocess, sys\npathlib.Path(\"badmod.py\").write_text(\"raise ImportError('boom')\")\npathlib.Path(\"test_it.py\").write_text(\"\"\"import pytest\n\ndef test_it():\n    pytest.importorskip('badmod')\n\"\"\")\nr = subprocess.run([sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"], capture_output=True, text=True)\nprint(r.stdout)\nprint(r.stderr)\nassert r.returncode == 0, r.returncode\nassert \"1 skipped\" in r.stdout",
+  "tested_in_vB": true
+ },
+ {
+  "changelog_check": "undocumented",
+  "claim_vA": "With -W ignore, applying a mark to a fixture only warns (MARKED_FIXTURE, a PytestRemovedIn9Warning); the fixture is still registered and the test passes (exit 0).",
+  "claim_vB": "Applying a mark to a fixture raises pytest.fail at decoration time regardless of warning filters, so the module fails to collect (exit 2).",
+  "evidence": "src/_pytest/mark/structures.py store_mark(): vA `warnings.warn(MARKED_FIXTURE, ...)`, vB `fail('Marks cannot be applied to fixtures...')`; src/_pytest/fixtures.py FixtureFunctionMarker.__call__(): vA warns MARKED_FIXTURE for a function carrying pytestmark, vB fails. MARKED_FIXTURE is a PytestRemovedIn9Warning in vA, which src/_pytest/warnings.py installs an 'error' filter for by default, but -W ignore overrides it. No 9.1.0 entry covers this conversion.",
+  "id": "marked-fixture-warning-becomes-error",
+  "public_api": "pytest.fixture / pytest.mark",
+  "script": "import pathlib, subprocess, sys\npathlib.Path(\"test_marked_fixture.py\").write_text(\"\"\"import pytest\n\n@pytest.fixture\n@pytest.mark.parametrize('value', [1])\ndef marked_fixture(value):\n    return value\n\ndef test_it(marked_fixture):\n    assert marked_fixture == 1\n\"\"\")\nr = subprocess.run([sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-W\", \"ignore\", \"-q\"], capture_output=True, text=True)\nprint(r.stdout)\nprint(r.stderr)\nassert r.returncode == 0, r.returncode\nassert \"1 passed\" in r.stdout",
+  "tested_in_vB": true
+ },
+ {
+  "changelog_check": "undocumented",
+  "claim_vA": "With a warnings filter keeping PytestRemovedIn9Warning at 'default' (e.g. -W default), a sync test requesting an async fixture only warns and passes (exit 0).",
+  "claim_vB": "pytest_fixture_setup calls fail() for async fixtures, so the same project errors unconditionally and -W default cannot soften it (exit 1).",
+  "evidence": "src/_pytest/fixtures.py pytest_fixture_setup(): vA `warnings.warn(PytestRemovedIn9Warning(...))`, vB `fail(..., pytrace=False)`. src/_pytest/warnings.py: vA applies filterwarnings('error', category=PytestRemovedIn9Warning) (overridable by user filters); vB has that line commented out and the failure is a hard fail. Not mentioned in the 9.1.0 changelog.",
+  "id": "async-fixture-warning-becomes-error",
+  "public_api": "pytest.fixture (async fixture used by a sync test)",
+  "script": "import pathlib, subprocess, sys\npathlib.Path(\"test_async_fixture.py\").write_text(\"\"\"import pytest\n\n@pytest.fixture\nasync def async_fixture():\n    return 1\n\ndef test_it(async_fixture):\n    pass\n\"\"\")\nr = subprocess.run([sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-W\", \"default\", \"-q\"], capture_output=True, text=True)\nprint(r.stdout)\nprint(r.stderr)\nassert r.returncode == 0, r.returncode\nassert \"1 passed\" in r.stdout",
+  "tested_in_vB": true
+ },
+ {
+  "changelog_check": "undocumented",
+  "claim_vA": "pytest.warns(Warning, func, match=...) silently ignores match when a callable is passed (match is a keyword-only parameter consumed by warns), so the call succeeds.",
+  "claim_vB": "match is no longer a parameter of warns; it stays in **kwargs and is forwarded to func, so func(match=...) raises TypeError and the warns block fails with 'DID NOT WARN'.",
+  "evidence": "src/_pytest/recwarn.py warns(): vA signature is warns(expected_warning=Warning, *args, match=None, **kwargs) and the callable branch does func(*args[1:], **kwargs) (match already consumed); vB signature is warns(expected_warning=Warning, func=None, *args, **kwargs) and the callable branch does func(*args, **kwargs), forwarding match.",
+  "id": "warns-match-ignored-with-callable",
+  "public_api": "pytest.warns",
+  "script": "import pathlib, subprocess, sys\npathlib.Path(\"test_warns_match.py\").write_text(\"\"\"import warnings\nimport pytest\n\ndef test_warns_match_with_callable():\n    def emit():\n        warnings.warn('hello', UserWarning)\n    assert pytest.warns(UserWarning, emit, match='hello') is None\n\"\"\")\nr = subprocess.run([sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"], capture_output=True, text=True)\nprint(r.stdout)\nprint(r.stderr)\nassert r.returncode == 0, r.returncode\nassert \"1 passed\" in r.stdout",
+  "tested_in_vB": false
+ },
+ {
+  "changelog_check": "undocumented",
+  "claim_vA": "pytest.ini may reference pytest.PytestRemovedIn9Warning in filterwarnings (the class exists and is exported); a trivial test passes (exit 0).",
+  "claim_vB": "PytestRemovedIn9Warning was removed from _pytest.warning_types and pytest.__init__, so parse_warning_filter/_resolve_warning_category raise AttributeError, converted to UsageError (exit 4) for the same pytest.ini.",
+  "evidence": "src/_pytest/warning_types.py: vA defines PytestRemovedIn9Warning, vB only defines PytestRemovedIn10Warning; src/pytest/__init__.py: vA exports PytestRemovedIn9Warning, vB does not; src/_pytest/config/__init__.py parse_warning_filter(): `_resolve_warning_category(category_)` does getattr(pytest_module, class_name) and a non-ImportError exception is re-raised as UsageError. The 9.1.0 changelog has no entry for removing this warning class.",
+  "id": "filterwarnings-references-removed-warning-class",
+  "public_api": "filterwarnings ini option / pytest.PytestRemovedIn9Warning",
+  "script": "import pathlib, subprocess, sys\npathlib.Path(\"pytest.ini\").write_text(\"\"\"[pytest]\nfilterwarnings =\n    error::pytest.PytestRemovedIn9Warning\n\"\"\")\npathlib.Path(\"test_it.py\").write_text(\"\"\"def test_it():\n    assert True\n\"\"\")\nr = subprocess.run([sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"], capture_output=True, text=True)\nprint(r.stdout)\nprint(r.stderr)\nassert r.returncode == 0, r.returncode\nassert \"1 passed\" in r.stdout",
+  "tested_in_vB": false
+ },
+ {
+  "changelog_check": "documented: #719 ('Fixed @pytest.mark.parametrize not unpacking single-element tuple values when using a string argnames with a trailing comma (e.g., \"arg,\")')",
+  "claim_vA": "For string argnames 'arg,' (one name with a trailing comma), argvalues are treated as tuples, so the test receives arg=(1,) (a tuple).",
+  "claim_vB": "A trailing comma is treated like the tuple form ('arg',): the tuples are unpacked and the test receives arg=1 (an int).",
+  "evidence": "src/_pytest/mark/structures.py ParameterSet._parse_parametrize_args(): vA `force_tuple = len(argnames) == 1`; vB computes `has_trailing_comma = argnames.rstrip().endswith(',')` and `force_tuple = len(argnames) == 1 and not has_trailing_comma`.",
+  "id": "parametrize-trailing-comma-unpacks",
+  "public_api": "pytest.mark.parametrize",
+  "script": "import pathlib, subprocess, sys\npathlib.Path(\"test_trailing_comma.py\").write_text(\"\"\"import pytest\n\n@pytest.mark.parametrize('arg,', [(1,), (2,)])\ndef test_it(arg):\n    assert isinstance(arg, tuple)\n\"\"\")\nr = subprocess.run([sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"], capture_output=True, text=True)\nprint(r.stdout)\nprint(r.stderr)\nassert r.returncode == 0, r.returncode\nassert \"2 passed\" in r.stdout",
+  "tested_in_vB": true
+ },
+ {
+  "changelog_check": "documented: #14442 ('Fixed a regression in pytest 9.0 where --strict-markers and --strict-config specified through addopts were silently ignored.')",
+  "claim_vA": "--strict-markers passed through addopts is silently ignored (determine_setup consumes -o/--override-ini before addopts are expanded and the values are never re-applied), so an unknown mark only warns and the test passes.",
+  "claim_vB": "Config.parse re-applies the -o/--override-ini values discovered in addopts after parsing, so strict_markers becomes true and the unknown mark is a collection error.",
+  "evidence": "src/_pytest/config/__init__.py Config.parse(): in vA determine_setup(..., override_ini=ns.override_ini, ...) runs before `self._validate_args(self.getini('addopts'), ...)` and _inicfg is never updated afterwards; vB adds `if overrides := parse_override_ini(self.known_args_namespace.override_ini): self._inicfg.update(overrides); self._inicache.clear()`. src/_pytest/main.py OverrideIniAction appends 'strict_markers=true' for --strict-markers.",
+  "id": "strict-markers-via-addopts",
+  "public_api": "addopts / --strict-markers",
+  "script": "import pathlib, subprocess, sys\npathlib.Path(\"pytest.ini\").write_text(\"\"\"[pytest]\naddopts = --strict-markers\n\"\"\")\npathlib.Path(\"test_it.py\").write_text(\"\"\"import pytest\n\n@pytest.mark.some_unknown_mark\ndef test_it():\n    assert True\n\"\"\")\nr = subprocess.run([sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"], capture_output=True, text=True)\nprint(r.stdout)\nprint(r.stderr)\nassert r.returncode == 0, r.returncode\nassert \"1 passed\" in r.stdout",
+  "tested_in_vB": false
+ },
+ {
+  "changelog_check": "undocumented",
+  "claim_vA": "A conftest.py at the rootdir is registered globally (baseid ''), so its fixtures are visible to tests collected with --pyargs; the test passes.",
+  "claim_vB": "Conftest fixtures are parsed only when their Directory is collected; with --pyargs Session.collect() starts the path chain at the package dir, so rootdir's Directory is never collected and its fixtures are not found (setup error, non-zero exit).",
+  "evidence": "vA src/_pytest/fixtures.py FixtureManager.pytest_plugin_registered() calls parsefactories(plugin, nodeid) immediately (rootdir conftest gets baseid '' and _matchfactories matches Session's ''); vB defers conftests into FixtureManager._pending_conftests and only parses them in pytest_make_collect_report() when a nodes.Directory collector is collected. src/_pytest/main.py Session.collect(): for --pyargs only parents matching the module name are inserted into the path chain, so Dir(rootdir) is never created. The mechanism is #14004 but the loss of rootdir-conftest fixtures for --pyargs is not described in the 9.1.0 changelog.",
+  "id": "pyargs-root-conftest-fixtures",
+  "public_api": "--pyargs / conftest.py fixtures",
+  "script": "import pathlib, subprocess, sys\npathlib.Path(\"conftest.py\").write_text(\"\"\"import pytest\n\n@pytest.fixture\ndef shared_fixture():\n    return 'shared'\n\"\"\")\npkg = pathlib.Path(\"pkg\")\npkg.mkdir()\n(pkg / \"__init__.py\").write_text(\"\")\n(pkg / \"test_it.py\").write_text(\"\"\"def test_it(shared_fixture):\n    assert shared_fixture == 'shared'\n\"\"\")\nr = subprocess.run([sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"--pyargs\", \"pkg.test_it\", \"-q\"], capture_output=True, text=True)\nprint(r.stdout)\nprint(r.stderr)\nassert r.returncode == 0, r.returncode\nassert \"1 passed\" in r.stdout",
+  "tested_in_vB": false
+ },
+ {
+  "changelog_check": "undocumented",
+  "claim_vA": "A parametrize mark on an argname suppresses that fixture's own params (explicit check in FixtureManager.pytest_generate_tests), so indirect parametrization of a parametrized fixture yields exactly one test.",
+  "claim_vB": "The check was removed; _get_direct_parametrize_args only excludes *direct* args, so the fixture is parametrized first and the indirect mark then hits 'duplicate parametrization' in CallSpec2.setmulti (collection error).",
+  "evidence": "src/_pytest/fixtures.py FixtureManager.pytest_generate_tests(): vA has `if any(argname in get_parametrize_mark_argnames(mark) for mark in metafunc.definition.iter_markers('parametrize')): continue`, vB has no such check. src/_pytest/fixtures.py _get_direct_parametrize_args() (vB) only returns args whose resolved directness is 'direct', so an indirect=True arg still has its FixtureDef in metafunc._arg2fixturedefs. src/_pytest/python.py CallSpec2.setmulti() raises CollectError for a duplicated arg.",
+  "id": "indirect-parametrize-of-parametrized-fixture",
+  "public_api": "pytest.mark.parametrize(indirect=True) with pytest.fixture(params=...)",
+  "script": "import pathlib, subprocess, sys\npathlib.Path(\"test_indirect_param.py\").write_text(\"\"\"import pytest\n\n@pytest.fixture(params=[1, 2])\ndef fix(request):\n    return request.param\n\n@pytest.mark.parametrize('fix', [10], indirect=True)\ndef test_it(fix):\n    assert fix == 10\n\"\"\")\nr = subprocess.run([sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\"], capture_output=True, text=True)\nprint(r.stdout)\nprint(r.stderr)\nassert r.returncode == 0, r.returncode\nassert \"1 passed\" in r.stdout",
+  "tested_in_vB": false
+ }
+]

@@ -1,0 +1,28 @@
+{
+ "run": "docjudge",
+ "model": "subq-savant-1.4",
+ "attempt": 0,
+ "status": 200,
+ "headers_s": 1.779,
+ "request_id": "req_proxy_mxsu0qw2_x52doc",
+ "req_chars": 88971,
+ "reasoning_effort": "low",
+ "first_data_s": 1.779,
+ "first_content_s": 41.635,
+ "elapsed_s": 44.994,
+ "usage": {
+  "prompt_tokens": 21997,
+  "completion_tokens": 4546,
+  "total_tokens": 26543,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 3969
+  }
+ },
+ "finish": "stop",
+ "done": true,
+ "cut": false,
+ "stream_error": null
+}

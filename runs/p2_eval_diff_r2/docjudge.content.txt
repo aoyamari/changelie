@@ -1,0 +1,76 @@
+{
+  "items": [
+    {
+      "key": "A01",
+      "changelog_quote": "",
+      "deprecations_quote": "As of ``9.1``, :func:`pytest.importorskip` only captures :class:`ModuleNotFoundError` by default.",
+      "note": "The deprecations page documents that importorskip no longer skips on a plain ImportError unless exc_type=ImportError is passed; the changelog has no entry for it."
+    },
+    {
+      "key": "A02r",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #14442 fixed addopts-supplied strict options being ignored, but no entry states that -o overrides from addopts (e.g. minversion) are now merged into the ini config and can abort the run with UsageError."
+    },
+    {
+      "key": "A03",
+      "changelog_quote": "",
+      "deprecations_quote": "Now pytest will issue a warning when it encounters this problem, and will raise an error in the future versions.",
+      "note": "The deprecations section on applying a mark to a fixture function is marked versionremoved 9.0 and announces the error, which now aborts collection."
+    },
+    {
+      "key": "A04",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #13241 reworked the pytest.warns/raises signatures with ParamSpec, but no entry states that match is now forwarded to the callable in the func form."
+    },
+    {
+      "key": "A05r",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #14381 fixed -V to display the version, but no entry describes that a mixed --version -V invocation no longer short-circuits to the short output."
+    },
+    {
+      "key": "A06",
+      "changelog_quote": "Fixed a regression in pytest 9.0 where :option:`--strict-markers` and :option:`--strict-config` specified through :confval:`addopts` were silently ignored.",
+      "deprecations_quote": "",
+      "note": "Strict options supplied through addopts are now honored, so an unregistered marker fails the run."
+    },
+    {
+      "key": "B01",
+      "changelog_quote": "",
+      "deprecations_quote": "As of ``9.1``, :func:`pytest.importorskip` only captures :class:`ModuleNotFoundError` by default.",
+      "note": "A plain ImportError raised during import now propagates and fails the test instead of skipping it."
+    },
+    {
+      "key": "B02",
+      "changelog_quote": "",
+      "deprecations_quote": "Now pytest will issue a warning when it encounters this problem, and will raise an error in the future versions.",
+      "note": "The fixture mark now raises an error at decoration time, so the module fails to import."
+    },
+    {
+      "key": "B03",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #13241 changed the warns/raises signatures, but no entry states that match stays in kwargs and is forwarded to the callable form of pytest.warns."
+    },
+    {
+      "key": "B04",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #14248 and #14513 reworked fixture closure and override order, but no entry states that request.fixturenames is now ordered by a DFS over dependencies."
+    },
+    {
+      "key": "B05",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "The deprecations section 'sync test depending on async fixture' (versionremoved 9.0) explains the removal, but no sentence there states the new setup error for a sync test requesting an async fixture."
+    },
+    {
+      "key": "B06",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "Neither the changelog nor the deprecations page mentions the removal of the public pytest.PytestRemovedIn9Warning class."
+    }
+  ]
+}

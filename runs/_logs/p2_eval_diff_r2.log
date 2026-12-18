@@ -1,0 +1,23 @@
+[p2_eval_diff_r2 09:53:57] request pass_A (589,054 chars)
+[p2_eval_diff_r2 09:54:27] request pass_B (589,092 chars)
+[p2_eval_diff_r2 10:08:44] done pass_B: {'name': 'pass_B', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 160510, 'cached': 160384, 'output': 53984, 'reasoning': 51257, 'headers_s': 3.129, 'first_data_s': 3.129, 'first_content_s': 825.526, 'elapsed_s': 857.384, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_diff_r2 10:11:00] done pass_A: {'name': 'pass_A', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 160504, 'cached': 160384, 'output': 64431, 'reasoning': 61480, 'headers_s': 4.198, 'first_data_s': 4.2, 'first_content_s': 991.458, 'elapsed_s': 1023.006, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_diff_r2 10:11:09] A01   divergence                  | importorskip-default-exc-type
+[p2_eval_diff_r2 10:11:09] A02   invalid                    does not pass on vA | minversion-cli-override
+[p2_eval_diff_r2 10:11:09] A03   divergence                  | marks-on-fixtures-error
+[p2_eval_diff_r2 10:11:09] A04   divergence                  | warns-callable-match-forwarded
+[p2_eval_diff_r2 10:11:09] A05   same_behavior              passes on vB 3/3 | version-mixed-early-exit
+[p2_eval_diff_r2 10:11:09] A06   divergence                  | strict-markers-via-addopts
+[p2_eval_diff_r2 10:11:09] B01   divergence                  | importorskip-import-error-propagates
+[p2_eval_diff_r2 10:11:09] B02   divergence                  | mark-on-fixture-is-hard-error
+[p2_eval_diff_r2 10:11:09] B03   divergence                  | warns-callable-form-forwards-match
+[p2_eval_diff_r2 10:11:09] B04   divergence                  | fixturenames-closure-order
+[p2_eval_diff_r2 10:11:09] B05   divergence                  | sync-test-async-fixture-is-error
+[p2_eval_diff_r2 10:11:09] B06   griffe_catchable           vB failure involves symbol(s) griffe reports as broken: ['PytestRemovedIn9Warning'] | pytest-removed-in-9-warning-removed
+[p2_eval_diff_r2 10:11:09] request repair_1 (590,619 chars)
+[p2_eval_diff_r2 10:13:34] done repair_1: {'name': 'repair_1', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 161084, 'cached': 159744, 'output': 9200, 'reasoning': 8186, 'headers_s': 2.639, 'first_data_s': 2.639, 'first_content_s': 133.637, 'elapsed_s': 144.113, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_diff_r2 10:13:36] A02r  divergence                  | minversion-cli-override
+[p2_eval_diff_r2 10:13:36] A05r  divergence                  | version-mixed-early-exit
+[p2_eval_diff_r2 10:13:36] request docjudge (99,434 chars)
+[p2_eval_diff_r2 10:14:53] done docjudge: {'name': 'docjudge', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 24886, 'cached': 17920, 'output': 4983, 'reasoning': 4012, 'headers_s': 0.321, 'first_data_s': 0.321, 'first_content_s': 62.021, 'elapsed_s': 77.038, 'cut': False, 'finish': 'stop', 'stream_error': None}
+report: <repo>/runs/p2_eval_diff_r2/report.md

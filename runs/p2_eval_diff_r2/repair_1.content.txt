@@ -1,0 +1,24 @@
+{
+  "probes": [
+    {
+      "changelog_check": "Related to #14442, which documents that addopts-supplied -o overrides were ignored in 9.0; minversion itself is not named explicitly.",
+      "claim_vA": "With `addopts = -o minversion=999`, the override is parsed only after _inicfg has been established and is not fed back into _inicfg, so Config._checkversion does not see minversion=999 and the run proceeds normally.",
+      "claim_vB": "The override_ini values produced while parsing addopts are merged into _inicfg, and Config._checkversion calls getini('minversion'), so `addopts = -o minversion=999` raises UsageError and pytest exits with code 4.",
+      "evidence": "The config diff shows the new block `if addopts: if overrides := parse_override_ini(...): self._inicfg.update(overrides)`, and _checkversion changed from reading `_inicfg.get('minversion')` to `getini('minversion')`. A direct `-o minversion=999` is already enforced in both versions, so the probe must put the override in addopts.",
+      "id": "minversion-cli-override",
+      "public_api": "pytest -o / addopts / Config.getini / minversion",
+      "script": "import os\nimport subprocess\nimport sys\nfrom pathlib import Path\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nPath(\"pytest.ini\").write_text(\"[pytest]\\naddopts = -o minversion=999\\n\", encoding=\"utf-8\")\nPath(\"test_ok.py\").write_text(\"def test_ok():\\n    assert True\\n\", encoding=\"utf-8\")\n\nresult = run(\"-q\")\nassert result.returncode == 0, result.returncode\n",
+      "tested_in_vB": true
+    },
+    {
+      "changelog_check": "#14381 covers the -V short form and #1764 covers argparse program names, but the mixed `--version -V` output form is not explicitly documented.",
+      "claim_vA": "For `pytest --version -V`, the early shortcut counts exactly one literal `--version`, short-circuits, and prints only `pytest <version>`.",
+      "claim_vB": "The early shortcut counts both `--version` and `-V`, so the mixed invocation no longer short-circuits; the normal version handling prints the verbose `This is pytest version ..., imported from ...` line instead. It still exits 0 before conftest loading.",
+      "evidence": "Observed vA stdout: `pytest 9.0.3`. Observed vB stdout: `This is pytest version 9.1.0, imported from ...`. Both exited 0 even with a conftest that raises, so the divergence is the printed version format, not conftest loading.",
+      "id": "version-mixed-early-exit",
+      "public_api": "pytest CLI (--version / -V)",
+      "script": "import os\nimport subprocess\nimport sys\n\n\ndef run(*args):\n    env = dict(os.environ)\n    env.pop(\"PYTEST_ADDOPTS\", None)\n    result = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", *args],\n        capture_output=True,\n        text=True,\n        env=env,\n    )\n    print(\"STDOUT:\", result.stdout)\n    print(\"STDERR:\", result.stderr)\n    return result\n\n\nresult = run(\"--version\", \"-V\")\nassert result.returncode == 0, result.returncode\nassert result.stdout.startswith(\"pytest \"), result.stdout\nassert \"This is pytest version\" not in result.stdout, result.stdout\n",
+      "tested_in_vB": true
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+ "va": "9.0.3",
+ "vb": "9.1.0",
+ "breaks": [
+  {
+   "kind": "Public object was removed",
+   "obj": "pytest.PytestRemovedIn9Warning",
+   "explain": "\u001b[1m.venvs/venv-9.0.3/lib/python3.12/site-packages/pytest/__init__.py\u001b[0m:86: PytestRemovedIn9Warning: \u001b[33mPublic object was removed\u001b[39m"
+  }
+ ]
+}

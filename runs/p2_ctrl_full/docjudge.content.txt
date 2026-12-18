@@ -1,0 +1,46 @@
+{
+  "items": [
+    {
+      "key": "A01",
+      "changelog_quote": "Blocking a ``conftest.py`` file using the ``-p no:`` option is now explicitly disallowed.",
+      "deprecations_quote": "",
+      "note": "The changelog directly documents the new UsageError for blocking conftest files."
+    },
+    {
+      "key": "A02r",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #14343 'Fixed use of insecure temporary directory (CVE-2025-71176)' describes the security fix but not the symlink rejection."
+    },
+    {
+      "key": "B01",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #14343 'Fixed use of insecure temporary directory (CVE-2025-71176)' describes the security fix but not the symlink rejection."
+    },
+    {
+      "key": "B02",
+      "changelog_quote": "Fixed an issue where non-string messages passed to `unittest.TestCase.subTest()` were not printed.",
+      "deprecations_quote": "",
+      "note": "The changelog directly documents that non-string subTest messages are now printed."
+    },
+    {
+      "key": "B03",
+      "changelog_quote": "Fixed :func:`pytest.approx` which now correctly takes into account :class:`~collections.abc.Mapping` keys order to compare them.",
+      "deprecations_quote": "",
+      "note": "The changelog directly documents the approx mapping key-order comparison fix."
+    },
+    {
+      "key": "B04",
+      "changelog_quote": "Fixed crash when a test raises an exceptiongroup with ``__tracebackhide__ = True``.",
+      "deprecations_quote": "",
+      "note": "The changelog directly documents the crash fix for fully hidden exception groups."
+    },
+    {
+      "key": "B05",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #14195 changed subTest message handling to stringify non-string messages, so a message whose __str__ raises now propagates."
+    }
+  ]
+}

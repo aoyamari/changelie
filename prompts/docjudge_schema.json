@@ -1,0 +1,6 @@
+{"type":"json_schema","json_schema":{"name":"changelie_docjudge","strict":true,"schema":{
+ "type":"object","additionalProperties":false,"required":["items"],
+ "properties":{"items":{"type":"array","items":{
+  "type":"object","additionalProperties":false,
+  "required":["key","changelog_quote","deprecations_quote","note"],
+  "properties":{"key":{"type":"string"},"changelog_quote":{"type":"string"},"deprecations_quote":{"type":"string"},"note":{"type":"string"}}}}}}}}

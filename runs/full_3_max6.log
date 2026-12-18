@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<repo>/src/changelie/run.py", line 42, in <module>
+    main(*sys.argv[1:])
+  File "<repo>/src/changelie/run.py", line 34, in main
+    probes = json.loads(t)["probes"]
+             ^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+{
+ "status": 200,
+ "headers_s": 15.295,
+ "first_data_s": 56.026,
+ "first_content_s": 0,
+ "elapsed_s": 1800.298,
+ "usage": null,
+ "finish": null
+}

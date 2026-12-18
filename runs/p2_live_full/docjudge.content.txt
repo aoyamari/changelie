@@ -1,0 +1,70 @@
+{
+  "items": [
+    {
+      "key": "A01",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #4569 narrows -k matching to attributes meant as keywords, but does not mention underscore-prefixed attributes."
+    },
+    {
+      "key": "A02",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #14758 replaced internal node-id strings with structured NodeId objects, which changes matchreport matching without documenting it."
+    },
+    {
+      "key": "A03",
+      "changelog_quote": ":option:`-c` now raises a usage error for a path that does not exist, is a directory, or is in a format pytest has no loader for. Such paths were previously either ignored or reported as an unhandled ``FileNotFoundError``.",
+      "deprecations_quote": "",
+      "note": "The changelog documents the usage error for unsupported config formats."
+    },
+    {
+      "key": "A04",
+      "changelog_quote": "When :confval:`strict_markers` is enabled, marker names used in :option:`-m` expressions are now validated against registered markers.",
+      "deprecations_quote": "",
+      "note": "The changelog states that -m identifiers are validated under strict markers."
+    },
+    {
+      "key": "A05",
+      "changelog_quote": "Custom command-line options now fail with a clear error when their implicit\n  destination conflicts with an existing option, avoiding silent overrides of\n  built-in options such as :option:`-k`.",
+      "deprecations_quote": "",
+      "note": "The changelog documents the error for implicit destination conflicts."
+    },
+    {
+      "key": "B01",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #14758 changed internal node-id handling; no entry documents the lastfailed round-trip mismatch."
+    },
+    {
+      "key": "B02",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "No entry documents eager validation of pytest.approx expected values with a relative tolerance."
+    },
+    {
+      "key": "B03",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #4569 narrows -k matching to attributes meant as keywords, but does not mention underscore-prefixed attributes."
+    },
+    {
+      "key": "B04",
+      "changelog_quote": "The ``indirect``, ``ids`` and ``scope`` arguments of :func:`Metafunc.parametrize() <pytest.Metafunc.parametrize>` -- and therefore of :ref:`@pytest.mark.parametrize <pytest.mark.parametrize ref>` -- are now keyword-only.",
+      "deprecations_quote": "",
+      "note": "The changelog documents that these parametrize arguments are keyword-only."
+    },
+    {
+      "key": "B05",
+      "changelog_quote": ":confval:`console_output_style`, :confval:`empty_parameter_set_mark`, :confval:`assertion_text_diff_style` and :confval:`tmp_path_retention_policy` configuration options are now registered with the set of values they accept: an invalid value now fails with a clean usage error",
+      "deprecations_quote": "",
+      "note": "The changelog documents validation of console_output_style values."
+    },
+    {
+      "key": "B06",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "related: #14758 replaced internal node-id strings with structured NodeId objects, which changes matchreport matching without documenting it."
+    }
+  ]
+}

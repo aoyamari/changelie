@@ -1,0 +1,1 @@
+FOCUS FOR THIS PASS (pass B): fixtures (scope, autouse, overriding, teardown), parametrization (including indirect and fixture params), markers, pytest.raises / pytest.warns and other assertion helpers, reporting and terminal/exit-code output, and other public helper APIs. Only report divergences in this area; another pass covers the rest.

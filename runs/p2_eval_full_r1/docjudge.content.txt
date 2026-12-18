@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "key": "A01",
+      "changelog_quote": "Fixed a regression in pytest 9.0 where :option:`--strict-markers` and :option:`--strict-config` specified through :confval:`addopts` were silently ignored.",
+      "deprecations_quote": "",
+      "note": "The changelog entry directly covers the addopts regression; the probe confirms --strict-markers now takes effect."
+    },
+    {
+      "key": "A02",
+      "changelog_quote": "Fixed ``-V`` (short form of ``--version``) to properly display the current version.",
+      "deprecations_quote": "",
+      "note": "The changelog entry covers -V printing the version; exiting without a test run follows from that."
+    },
+    {
+      "key": "A03",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "No entry for the --rootdir case; related: #14004 moved conftest parsing to Directory nodes but is documented only for testpaths outside rootdir."
+    },
+    {
+      "key": "A04",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "No entry; a side effect of the Directory-based conftest parsing from #14004, which leaves the rootdir conftest pending under --pyargs."
+    },
+    {
+      "key": "A05",
+      "changelog_quote": "",
+      "deprecations_quote": "The accompanying ``py.path.local`` based paths have been deprecated: plugins which manually invoke those hooks should only pass the new ``pathlib.Path`` arguments, and users should change their hook implementations to use the new ``pathlib.Path`` arguments.",
+      "note": "The deprecations page marks the legacy hook path arguments removed in 9.0, while the probe shows the hard registration error in 9.1.0."
+    },
+    {
+      "key": "B01",
+      "changelog_quote": "",
+      "deprecations_quote": "As of ``9.1``, :func:`pytest.importorskip` only captures :class:`ModuleNotFoundError` by default.",
+      "note": "The deprecations page documents the 9.1 removal; there is no 9.1.0 changelog entry."
+    },
+    {
+      "key": "B02",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "No entry describes the depth-first order of request.fixturenames."
+    },
+    {
+      "key": "B03",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "No entry; the forwarded match kwarg appears to be an unintended side effect of the pytest.warns refactor."
+    },
+    {
+      "key": "B04",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "No entry; the class was dropped as part of the 9.x release cycle."
+    }
+  ]
+}

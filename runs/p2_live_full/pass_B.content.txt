@@ -1,0 +1,64 @@
+{
+  "probes": [
+    {
+      "changelog_check": "undocumented -- the 9.2.0 changelog entry #14758 only states that node ids are represented internally by a structured NodeId and that \"The public nodeid: str attribute ... is unchanged and remains fully backward compatible\"; it says nothing about last-failed/stepwise cache lookups no longer matching.",
+      "claim_vA": "The lastfailed cache is a plain dict of nodeid strings and is compared with item.nodeid, so a test whose collected name contains a bracket (without being parametrized) is still recognized as previously failed and rerun by --lf (\"run-last-failure: rerun previous 1 failure\").",
+      "claim_vB": "lastfailed keys are parsed into NodeId and compared with item.id. NodeId.parse peels everything after the first '::' at the first '[' into `params`, so 'test_weird.py::test_foo[name]' becomes names=('test_foo',), params='name', while the id built during collection keeps '[name]' inside `names` with params=None. They never compare equal, so --lf reports \"1 known failures not in selected tests\" instead of rerunning it. The same round-trip mismatch affects --stepwise and --nf.",
+      "evidence": "src/_pytest/cacheprovider.py, LFPlugin: A `self.lastfailed: dict[str, bool] = config.cache.get('cache/lastfailed', {})` and `if item.nodeid in self.lastfailed`; B `{NodeId.parse(k): v for k, v in ...}` and `if item.id in self.lastfailed` (and `saved_lastfailed != current_lastfailed` now compares str(k)). src/_pytest/stepwise.py does the same (A compares `item.nodeid`, B compares `item.id`). src/_pytest/nodeid.py NodeId.parse() deliberately peels the '[params]' bracket first (to survive ids containing '::'), while src/_pytest/nodes.py Function/Node build the id via `parent.id.child(name)`.",
+      "id": "last-failed-cache-nodeid-roundtrip",
+      "public_api": "--lf / --ff / --stepwise / --nf (last-failed cache) and test node ids",
+      "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_weird.py').write_text(\n    textwrap.dedent(\"\"\"\n        def _make():\n            def test_foo():\n                assert 0\n            return test_foo\n\n        locals()['test_foo[name]'] = _make()\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\n\ndef run(*args):\n    return subprocess.run(\n        [sys.executable, '-m', 'pytest', *args], capture_output=True, text=True\n    )\n\n\nfirst = run('test_weird.py')\nprint(first.stdout)\nprint(first.stderr)\nassert first.returncode == 1\n\nsecond = run('--lf', 'test_weird.py')\nprint(second.stdout)\nprint(second.stderr)\nassert 'rerun previous 1 failure' in second.stdout\nassert second.returncode == 1",
+      "tested_in_vB": false
+    },
+    {
+      "changelog_check": "undocumented -- the 9.2.0 changelog mentions approx only for nested containers (#10210), infinite timedelta rel (#14754), Decimal tolerances (#15005/#15006) and numpy object dtype; the new eager rejection of non-numeric expected values is not mentioned (nor on the deprecations page).",
+      "claim_vA": "approx(..., rel=...) accepted any expected value, and the tolerance is only computed when it is actually needed. Comparing {'a': None} to approx({'a': None}, rel=0.1) short-circuits on `actual == self.expected` for None and never computes a tolerance, so the assertion passes.",
+      "claim_vB": "ApproxScalar.__init__ now validates eagerly: with rel set it requires the expected value to support abs() and raises TypeError otherwise. Approx.__eq__ constructs an ApproxScalar for every compared element via _approx_scalar(), so the same mapping comparison raises TypeError (test error) instead of passing.",
+      "evidence": "A: src/_pytest/python_api.py ApproxScalar has no __init__; validation only happens in the `tolerance` property. B: src/_pytest/approx.py ApproxScalar.__init__ raises TypeError('expected value must support abs(...) when relative tolerance is used') and validates rel/abs types; Approx.__eq__ -> self._approx_scalar(x) -> ApproxScalar(...) is evaluated before each element comparison.",
+      "id": "approx-eager-tolerance-validation",
+      "public_api": "pytest.approx",
+      "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_approx_none.py').write_text(\n    textwrap.dedent(\"\"\"\n        import pytest\n\n        def test_mapping_with_none():\n            actual = {'a': None, 'b': 1.0}\n            assert actual == pytest.approx({'a': None, 'b': 1.0}, rel=0.1)\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', 'test_approx_none.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout",
+      "tested_in_vB": false
+    },
+    {
+      "changelog_check": "documented: #4569 (\"-k no longer matches attributes that end up in a test function's __dict__ without being meant as keywords, such as pytest's own pytestmark attribute and the bookkeeping left behind by functools.wraps and functools.lru_cache\") -- note the blanket underscore rule is broader than what the entry enumerates.",
+      "claim_vA": "-k matches every attribute stored in the test function's __dict__, including underscore-prefixed ones: after `test_alpha._my_keyword = True`, `-k _my_keyword` selects test_alpha and the run exits 0 with '1 passed'.",
+      "claim_vB": "-k ignores function attributes whose name starts with '_' (and pytestmark / cache_parameters), so `-k _my_keyword` deselects everything and the run exits with code 5 (no tests collected).",
+      "evidence": "src/_pytest/mark/__init__.py, KeywordMatcher.from_item: A `mapped_names.update(function_obj.__dict__)`; B `mapped_names.update(name for name in function_obj.__dict__ if _is_matchable_function_attribute(name))` where `_is_matchable_function_attribute` returns `not name.startswith('_') and name not in IGNORED_FUNCTION_ATTRIBUTES`.",
+      "id": "keyword-expression-ignores-private-function-attributes",
+      "public_api": "-k keyword expression",
+      "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_k_attr.py').write_text(\n    textwrap.dedent(\"\"\"\n        def test_alpha():\n            pass\n\n        test_alpha._my_keyword = True\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', '-k', '_my_keyword', 'test_k_attr.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout\nassert '1 passed' in result.stdout",
+      "tested_in_vB": true
+    },
+    {
+      "changelog_check": "documented: #8593",
+      "claim_vA": "@pytest.mark.parametrize('x', [1], True) works: indirect/ids/scope were positional-or-keyword, so this parametrizes fixture x indirectly and the test passes.",
+      "claim_vB": "indirect/ids/scope are keyword-only, so the same mark raises TypeError during collection and the run exits 2.",
+      "evidence": "src/_pytest/python.py, Metafunc.parametrize signature: A `(self, argnames, argvalues, indirect=False, ids=None, scope=None, *, _param_mark=None)`; B `(self, argnames, argvalues, *, indirect=False, ids=None, scope=None, _param_mark=None)`; mark args are forwarded via `metafunc.parametrize(*marker.args, **marker.kwargs)` in pytest_generate_tests.",
+      "id": "metafunc-parametrize-keyword-only",
+      "public_api": "pytest.mark.parametrize / pytest.Metafunc.parametrize",
+      "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_positional.py').write_text(\n    textwrap.dedent(\"\"\"\n        import pytest\n\n        @pytest.fixture\n        def x(request):\n            return request.param\n\n        @pytest.mark.parametrize('x', [1], True)\n        def test_it(x):\n            assert x == 1\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', 'test_positional.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout\nassert '1 passed' in result.stdout",
+      "tested_in_vB": true
+    },
+    {
+      "changelog_check": "documented: #14791",
+      "claim_vA": "An unrecognized console_output_style value is silently treated as \"no progress information\" (_determine_show_progress_info falls through to False) and the run succeeds with exit code 0.",
+      "claim_vB": "console_output_style is registered with a Literal of accepted values and is validated eagerly in terminal.pytest_configure, so an invalid value aborts with a usage error (exit code 4).",
+      "evidence": "src/_pytest/terminal.py: A `else: return False` in _determine_show_progress_info for any unknown cfg string; B registers the option with `type=_ConsoleOutputStyle` and calls `config.getini('console_output_style')` in pytest_configure; src/_pytest/config/__init__.py `_getini` raises UsageError when the value is not one of the _IniLiteral choices.",
+      "id": "console-output-style-invalid-value",
+      "public_api": "console_output_style ini option",
+      "script": "import subprocess\nimport sys\nfrom pathlib import Path\n\nPath('test_style.py').write_text('def test_ok():\\n    pass\\n', encoding='utf-8')\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-o', 'console_output_style=fancy', 'test_style.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout\nassert '1 passed' in result.stdout",
+      "tested_in_vB": true
+    },
+    {
+      "changelog_check": "undocumented -- #14758 describes the NodeId refactor as internal and states the public nodeid string is unchanged and backward compatible; the HookRecorder helper behavior change is not mentioned.",
+      "claim_vA": "HookRecorder.matchreport matches `inamepart` against nodeid.split('::'), so matchreport('test_x[1]') finds the call report of a parametrized test.",
+      "claim_vB": "matchreport matches against (rep.id.path, *rep.id.names). The parametrization id lives in NodeId.params, which is not included, so matchreport('test_x[1]') finds nothing and raises ValueError('could not find test report matching ...').",
+      "evidence": "src/_pytest/pytester.py, HookRecorder.matchreport: A `if not inamepart or inamepart in rep.nodeid.split('::')`; B `if not inamepart or inamepart in (rep.id.path, *rep.id.names)`. After the refactor rep.id is NodeId(path='test_inner.py', names=('test_x',), params='1').",
+      "id": "pytester-matchreport-param-id",
+      "public_api": "pytester / HookRecorder.matchreport (pytest testing API)",
+      "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_matchreport.py').write_text(\n    textwrap.dedent(\"\"\"\n        def test_inner(pytester):\n            pytester.makepyfile(\n                '''\n                import pytest\n\n                @pytest.mark.parametrize('i', [1])\n                def test_x(i):\n                    pass\n                '''\n            )\n            reprec = pytester.inline_run()\n            rep = reprec.matchreport('test_x[1]')\n            assert rep.passed\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'pytester', '-p', 'no:cacheprovider', '-q', 'test_matchreport.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout",
+      "tested_in_vB": false
+    }
+  ]
+}

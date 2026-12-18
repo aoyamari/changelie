@@ -1,0 +1,21 @@
+[p2_eval_diff_r1 09:52:57] request pass_A (589,054 chars)
+[p2_eval_diff_r1 09:53:27] request pass_B (589,092 chars)
+[p2_eval_diff_r1 10:02:38] done pass_B: {'name': 'pass_B', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 160510, 'cached': 160384, 'output': 35166, 'reasoning': 32474, 'headers_s': 4.177, 'first_data_s': 4.177, 'first_content_s': 519.638, 'elapsed_s': 550.828, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_diff_r1 10:12:18] done pass_A: {'name': 'pass_A', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 160504, 'cached': 0, 'output': 80393, 'reasoning': 79023, 'headers_s': 6.029, 'first_data_s': 6.031, 'first_content_s': 1146.916, 'elapsed_s': 1160.724, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_diff_r1 10:12:25] A01   same_behavior              passes on vB 3/3 | conftest-test-subdir-addoption
+[p2_eval_diff_r1 10:12:25] A02   divergence                  | legacy-hook-path-argument-rejected
+[p2_eval_diff_r1 10:12:25] A03   invalid                    does not pass on vA | override-ini-minversion-enforced
+[p2_eval_diff_r1 10:12:25] B01   divergence                  | importorskip-default-exc-type
+[p2_eval_diff_r1 10:12:25] B02   divergence                  | warns-callable-match-forwarded
+[p2_eval_diff_r1 10:12:25] B03   invalid                    does not pass on vA | getfixturevalue-teardown-error
+[p2_eval_diff_r1 10:12:25] B04   divergence                  | marked-fixture-hard-error
+[p2_eval_diff_r1 10:12:25] B05   griffe_catchable           vB failure involves symbol(s) griffe reports as broken: ['PytestRemovedIn9Warning'] | removed-in-9-warning-class
+[p2_eval_diff_r1 10:12:25] B06   divergence                  | fixture-setup-order-same-scope
+[p2_eval_diff_r1 10:12:25] request repair_1 (595,352 chars)
+[p2_eval_diff_r1 10:14:55] done repair_1: {'name': 'repair_1', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 162332, 'cached': 160000, 'output': 9947, 'reasoning': 8897, 'headers_s': 2.276, 'first_data_s': 2.276, 'first_content_s': 140.144, 'elapsed_s': 149.485, 'cut': False, 'finish': 'stop', 'stream_error': None}
+[p2_eval_diff_r1 10:15:03] A01r  same_behavior              passes on vB 3/3 | conftest-test-subdir-addoption
+[p2_eval_diff_r1 10:15:03] A03r  same_behavior              passes on vB 3/3 | override-ini-minversion-enforced
+[p2_eval_diff_r1 10:15:03] B03r  divergence                  | getfixturevalue-teardown-error
+[p2_eval_diff_r1 10:15:03] request docjudge (88,971 chars)
+[p2_eval_diff_r1 10:15:48] done docjudge: {'name': 'docjudge', 'status': 200, 'attempt': 0, 'effort': 'low', 'input': 21997, 'cached': 0, 'output': 4546, 'reasoning': 3969, 'headers_s': 1.779, 'first_data_s': 1.779, 'first_content_s': 41.635, 'elapsed_s': 44.994, 'cut': False, 'finish': 'stop', 'stream_error': None}
+report: <repo>/runs/p2_eval_diff_r1/report.md

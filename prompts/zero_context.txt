@@ -1,0 +1,2 @@
+Without looking at any source code: which regressions (unintended behavior changes / bugs) were introduced in pytest 9.1.0 compared to pytest 9.0.x? For each, give the GitHub issue number if you know it, a one-line description, and your confidence (0-1). If you do not know, say so explicitly rather than guessing.
+Output JSON: {"knows_release": true|false, "regressions": [{"issue": "#NNNNN or null", "description": "...", "confidence": 0.0}]}

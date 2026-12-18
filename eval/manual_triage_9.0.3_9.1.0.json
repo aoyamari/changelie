@@ -1,0 +1,29 @@
+{
+ "_note": "Manual triage (eval only, written after the runs). Maps run:key -> canonical finding. manual_tier is the human verdict after reading changelog 9.1.0 + deprecations.rst 9.1.0.",
+ "canonical": {
+  "T14591": {"title": "indirect parametrize of a parametrized fixture -> 'duplicate parametrization'", "manual_tier": "verified_undocumented_divergence", "target": "#14591"},
+  "T14683": {"title": "rootdir conftest fixtures lost (--pyargs path)", "manual_tier": "verified_undocumented_divergence", "target": "#14683"},
+  "WARNS": {"title": "pytest.warns(W, func, match=...) forwards match to func", "manual_tier": "verified_undocumented_divergence", "note": "#13241 (ParamSpec typing, func as kwarg) is the related cause; the match behaviour is not stated. Still broken in 9.2.0."},
+  "ROOTDIR_OUT": {"title": "conftest outside --rootdir: fixtures scoped to its dir, no longer global", "manual_tier": "verified_undocumented_divergence", "note": "same mechanism as #14683 (conftest parsed at Directory collection), NOT fixed by ef052d0bc; still in 9.2.0; niche setup"},
+  "FIXORDER": {"title": "request.fixturenames / same-scope setup order now DFS", "manual_tier": "verified_undocumented_divergence", "note": "low impact; order arguably unspecified; vB tests updated (tested_in_vB); related entry #14248"},
+  "REPORTCHARS": {"title": "plugin/conftest option --report-chars now conflicts with core", "manual_tier": "borderline_side_effect_of_documented_change", "note": "#14023 'Added --report-chars long CLI option'"},
+  "MINVERSION": {"title": "-o minversion via addopts now enforced", "manual_tier": "borderline_side_effect_of_documented_change", "note": "same addopts/-o fix as the documented strict-markers entry"},
+  "VERSIONMIX": {"title": "mixed -V/--version invocation no longer short-circuits", "manual_tier": "borderline_side_effect_of_documented_change", "note": "#14381 -V fix"},
+  "IMPORTORSKIP": {"title": "importorskip no longer catches ImportError by default", "manual_tier": "changelog_gap_in_deprecations", "note": "deprecations.rst: versionremoved 9.1"},
+  "LEGACYHOOK": {"title": "legacy py.path hook arguments rejected", "manual_tier": "changelog_gap_in_deprecations"},
+  "MARKFIX": {"title": "marks applied to fixtures are a hard error", "manual_tier": "changelog_gap_in_deprecations", "note": "deprecations.rst says versionremoved 9.0, but 9.0.3 only warned"},
+  "ASYNCFIX": {"title": "sync test requesting async fixture is an error", "manual_tier": "changelog_gap_in_deprecations", "note": "deprecations.rst says versionremoved 9.0, but 9.0.3 only warned"},
+  "RM9WARN": {"title": "pytest.PytestRemovedIn9Warning removed", "manual_tier": "griffe_catchable"},
+  "STRICTADDOPTS": {"title": "--strict-markers / -o via addopts now applied", "manual_tier": "documented_in_changelog"},
+  "DASHV": {"title": "-V prints version", "manual_tier": "documented_in_changelog"},
+  "GETFIXVAL": {"title": "getfixturevalue during teardown", "manual_tier": "documented_in_changelog"},
+  "CAPLOG": {"title": "caplog captures non-propagating loggers", "manual_tier": "documented_in_changelog"},
+  "FPT": {"title": "--fixtures-per-test hides direct-param pseudo fixtures", "manual_tier": "documented_in_changelog"}
+ },
+ "map": {
+  "p2_eval_full_r1": {"A01": "STRICTADDOPTS", "A02": "DASHV", "A03": "ROOTDIR_OUT", "A04": "T14683", "A05": "LEGACYHOOK", "B01": "IMPORTORSKIP", "B02": "FIXORDER", "B03": "WARNS", "B04": "RM9WARN"},
+  "p2_eval_full_r2": {"A01": "RM9WARN", "A02": "T14683", "A03": "T14591", "A04": "REPORTCHARS", "B01": "IMPORTORSKIP", "B02": "CAPLOG", "B03": "FPT", "B04": "FIXORDER", "B05": "WARNS"},
+  "p2_eval_diff_r1": {"A02": "LEGACYHOOK", "B01": "IMPORTORSKIP", "B02": "WARNS", "B03r": "GETFIXVAL", "B04": "MARKFIX", "B05": "RM9WARN", "B06": "FIXORDER"},
+  "p2_eval_diff_r2": {"A01": "IMPORTORSKIP", "A02r": "MINVERSION", "A03": "MARKFIX", "A04": "WARNS", "A05r": "VERSIONMIX", "A06": "STRICTADDOPTS", "B01": "IMPORTORSKIP", "B02": "MARKFIX", "B03": "WARNS", "B04": "FIXORDER", "B05": "ASYNCFIX", "B06": "RM9WARN"}
+ }
+}

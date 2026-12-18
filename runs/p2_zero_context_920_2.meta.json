@@ -1,0 +1,28 @@
+{
+ "run": "p2_zero_context_920_2",
+ "model": "subq-savant-1.4",
+ "attempt": 0,
+ "status": 200,
+ "headers_s": 0.165,
+ "request_id": "req_proxy_mxsuowk3_wp2eia",
+ "req_chars": 524,
+ "reasoning_effort": "low",
+ "first_data_s": 0.166,
+ "first_content_s": 7.966,
+ "elapsed_s": 8.161,
+ "usage": {
+  "prompt_tokens": 169,
+  "completion_tokens": 335,
+  "total_tokens": 504,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 319
+  }
+ },
+ "finish": "stop",
+ "done": true,
+ "cut": false,
+ "stream_error": null
+}

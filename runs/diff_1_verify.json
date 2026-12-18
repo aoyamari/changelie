@@ -1,0 +1,93 @@
+{
+ "unshare": true,
+ "results": [
+  {
+   "n": 1,
+   "id": "max-warnings-invalid-ini",
+   "public_api": "pytest --max-warnings / max_warnings ini option",
+   "changelog_check": "undocumented",
+   "tested_in_vB": false,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": false,
+   "fixed_in_9.2.0": false,
+   "kw": [],
+   "vB_tail": "v-9.1.0/lib/python3.12/site-packages/pluggy/_execution.py\", line 180, in _multicall\n    teardown.send(result)\n  File \"<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/terminal.py\", line 976, in pytest_sessionfinish\n    max_warnings = self._get_max_warnings()\n                   ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/terminal.py\", line 1079, in _get_max_warnings\n    return int(ini_value)\n           ^^^^^^^^^^^^^^\nValueError: invalid literal for int() with base 10: 'not-an-int'\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-zyxl3_16/probe.py\", line 19, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+  },
+  {
+   "n": 2,
+   "id": "warns-function-form-match-forwarded",
+   "public_api": "pytest.warns callable form",
+   "changelog_check": "undocumented",
+   "tested_in_vB": false,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": false,
+   "fixed_in_9.2.0": false,
+   "kw": [],
+   "vB_tail": "dden and internal frames.\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_warns_function_form_with_match():\n>       assert pytest.warns(UserWarning, f, match='hello') == 42\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) were emitted.\nE        Emitted warnings: [].\n\ntest_warns_match.py:9: Failed\n=========================== short test summary info ============================\nFAILED test_warns_match.py::test_warns_function_form_with_match - Failed: DID...\n1 failed in 0.03s\n\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-n7tgd_b_/probe.py\", line 23, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+  },
+  {
+   "n": 3,
+   "id": "importorskip-import-error-propagation",
+   "public_api": "pytest.importorskip",
+   "changelog_check": "undocumented",
+   "tested_in_vB": true,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": false,
+   "fixed_in_9.2.0": false,
+   "kw": [],
+   "vB_tail": "\n<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked\n    ???\n<frozen importlib._bootstrap>:935: in _load_unlocked\n    ???\n<frozen importlib._bootstrap_external>:995: in exec_module\n    ???\n<frozen importlib._bootstrap>:488: in _call_with_frames_removed\n    ???\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n>   raise ImportError('boom')\nE   ImportError: boom\n\nbadmod.py:1: ImportError\n=========================== short test summary info ============================\nFAILED test_importorskip.py::test_importorskip - ImportError: boom\n1 failed in 0.03s\n\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-43vvwli6/probe.py\", line 20, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+  },
+  {
+   "n": 4,
+   "id": "conftest-fixtures-lost-without-directory-collector",
+   "public_api": "pytest command line and conftest fixtures",
+   "changelog_check": "undocumented",
+   "tested_in_vB": false,
+   "verdict": "same_behavior",
+   "exception": null,
+   "reason": null,
+   "violations": null,
+   "kw": [],
+   "vB_tail": "ARGS ['sub']\n.                                                                        [100%]\n1 passed in 0.01s\n\n\nARGS ['sub/test_sub.py']\n.                                                                        [100%]\n1 passed in 0.01s\n\n\n"
+  },
+  {
+   "n": 5,
+   "id": "raises-none-as-second-positional",
+   "public_api": "pytest.raises callable form",
+   "changelog_check": "undocumented",
+   "tested_in_vB": false,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": false,
+   "fixed_in_9.2.0": false,
+   "kw": [],
+   "vB_tail": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____________________ test_extra_none_positional_is_rejected ____________________\n\n    def test_extra_none_positional_is_rejected():\n>       with pytest.raises(TypeError):\nE       Failed: DID NOT RAISE TypeError\n\ntest_raises_none.py:4: Failed\n=========================== short test summary info ============================\nFAILED test_raises_none.py::test_extra_none_positional_is_rejected - Failed: ...\n1 failed in 0.03s\n\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-zp10psux/probe.py\", line 19, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+  },
+  {
+   "n": 6,
+   "id": "legacy-path-hook-argument-rejected",
+   "public_api": "pytest_ignore_collect hook implementation",
+   "changelog_check": "undocumented",
+   "tested_in_vB": false,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": false,
+   "fixed_in_9.2.0": false,
+   "kw": [],
+   "vB_tail": "e/.venvs/venv-9.1.0/lib/python3.12/site-packages/pluggy/_manager.py\", line 239, in register\n    self._verify_hook(hook, hookimpl)\n  File \"<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/pluggy/_manager.py\", line 448, in _verify_hook\n    raise PluginValidationError(\npluggy._manager.PluginValidationError: Plugin '<tmp>/probe-pr0zq8kz/work/conftest.py' for hook 'pytest_ignore_collect'\nhookimpl definition: pytest_ignore_collect(collection_path, path, config)\nArgument(s) {'path'} are declared in the hookimpl but can not be found in the hookspec\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-pr0zq8kz/probe.py\", line 22, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+  }
+ ]
+}

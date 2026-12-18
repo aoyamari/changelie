@@ -1,0 +1,142 @@
+{
+ "unshare": true,
+ "results": [
+  {
+   "n": 1,
+   "id": "importorskip-importerror-propagates",
+   "public_api": "pytest.importorskip",
+   "changelog_check": "undocumented",
+   "tested_in_vB": true,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": false,
+   "fixed_in_9.2.0": false,
+   "kw": [],
+   "vB_tail": "ind_and_load\n    ???\n<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked\n    ???\n<frozen importlib._bootstrap>:935: in _load_unlocked\n    ???\n<frozen importlib._bootstrap_external>:995: in exec_module\n    ???\n<frozen importlib._bootstrap>:488: in _call_with_frames_removed\n    ???\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n>   raise ImportError('boom')\nE   ImportError: boom\n\nbadmod.py:1: ImportError\n=========================== short test summary info ============================\nFAILED test_it.py::test_it - ImportError: boom\n1 failed in 0.03s\n\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-95386ym2/probe.py\", line 11, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+  },
+  {
+   "n": 2,
+   "id": "marked-fixture-warning-becomes-error",
+   "public_api": "pytest.fixture / pytest.mark",
+   "changelog_check": "undocumented",
+   "tested_in_vB": true,
+   "verdict": "invalid",
+   "exception": null,
+   "reason": "does not pass on vA",
+   "violations": null,
+   "kw": [],
+   "vB_tail": "lue):\nE       fixture 'value' not found\n>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, marked_fixture, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory\n>       use 'pytest --fixtures [testpath]' for help on them.\n\n<tmp>/probe-eqbbeb43/work/test_marked_fixture.py:3\n=========================== short test summary info ============================\nERROR test_marked_fixture.py::test_it\n1 error in 0.01s\n\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-eqbbeb43/probe.py\", line 15, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+  },
+  {
+   "n": 3,
+   "id": "async-fixture-warning-becomes-error",
+   "public_api": "pytest.fixture (async fixture used by a sync test)",
+   "changelog_check": "undocumented",
+   "tested_in_vB": true,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": false,
+   "fixed_in_9.2.0": false,
+   "kw": [],
+   "vB_tail": "    [100%]\n==================================== ERRORS ====================================\n__________________________ ERROR at setup of test_it ___________________________\n'test_it' requested an async fixture 'async_fixture', with no plugin or hook that handled it. This is an error, as pytest does not natively support it.\nSee: https://docs.pytest.org/en/stable/deprecations.html#sync-test-depending-on-async-fixture\n=========================== short test summary info ============================\nERROR test_async_fixture.py::test_it - Failed: 'test_it' requested an async f...\n1 error in 0.01s\n\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-n65x9pe0/probe.py\", line 14, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+  },
+  {
+   "n": 4,
+   "id": "warns-match-ignored-with-callable",
+   "public_api": "pytest.warns",
+   "changelog_check": "undocumented",
+   "tested_in_vB": false,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": false,
+   "fixed_in_9.2.0": false,
+   "kw": [],
+   "vB_tail": "her exception occurred:\n\n    def test_warns_match_with_callable():\n        def emit():\n            warnings.warn('hello', UserWarning)\n>       assert pytest.warns(UserWarning, emit, match='hello') is None\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) were emitted.\nE        Emitted warnings: [].\n\ntest_warns_match.py:7: Failed\n=========================== short test summary info ============================\nFAILED test_warns_match.py::test_warns_match_with_callable - Failed: DID NOT ...\n1 failed in 0.03s\n\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-bcejujf6/probe.py\", line 13, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+  },
+  {
+   "n": 5,
+   "id": "filterwarnings-references-removed-warning-class",
+   "public_api": "filterwarnings ini option / pytest.PytestRemovedIn9Warning",
+   "changelog_check": "undocumented",
+   "tested_in_vB": false,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": false,
+   "fixed_in_9.2.0": false,
+   "kw": [],
+   "vB_tail": "-contextmax/changelie/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 2170, in parse_warning_filter\n    category: type[Warning] = _resolve_warning_category(category_)\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 2218, in _resolve_warning_category\n    cat = getattr(m, klass)\n          ^^^^^^^^^^^^^^^^^\nAttributeError: module 'pytest' has no attribute 'PytestRemovedIn9Warning'. Did you mean: 'PytestRemovedIn10Warning'?\n\n\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-5qt8m60i/probe.py\", line 12, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 4\n"
+  },
+  {
+   "n": 6,
+   "id": "parametrize-trailing-comma-unpacks",
+   "public_api": "pytest.mark.parametrize",
+   "changelog_check": "documented: #719 ('Fixed @pytest.mark.parametrize not unpacking single-element tuple values when using a string argnames with a trailing comma (e.g., \"arg,\")')",
+   "tested_in_vB": true,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": false,
+   "fixed_in_9.2.0": false,
+   "kw": [],
+   "vB_tail": "e False = isinstance(1, tuple)\n\ntest_trailing_comma.py:5: AssertionError\n__________________________________ test_it[2] __________________________________\n\narg = 2\n\n    @pytest.mark.parametrize('arg,', [(1,), (2,)])\n    def test_it(arg):\n>       assert isinstance(arg, tuple)\nE       assert False\nE        +  where False = isinstance(2, tuple)\n\ntest_trailing_comma.py:5: AssertionError\n=========================== short test summary info ============================\nFAILED test_trailing_comma.py::test_it[1] - assert False\nFAILED test_trailing_comma.py::test_it[2] - assert False\n2 failed in 0.03s\n\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-jxtunbye/probe.py\", line 11, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+  },
+  {
+   "n": 7,
+   "id": "strict-markers-via-addopts",
+   "public_api": "addopts / --strict-markers",
+   "changelog_check": "documented: #14442 ('Fixed a regression in pytest 9.0 where --strict-markers and --strict-config specified through addopts were silently ignored.')",
+   "tested_in_vB": false,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": false,
+   "fixed_in_9.2.0": false,
+   "kw": [],
+   "vB_tail": "\n==================================== ERRORS ====================================\n_________________________ ERROR collecting test_it.py __________________________\n'some_unknown_mark' not found in `markers` configuration option\n=========================== short test summary info ============================\nERROR test_it.py - Failed: 'some_unknown_mark' not found in `markers` configu...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.17s\n\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-xfk487qo/probe.py\", line 14, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 2\n"
+  },
+  {
+   "n": 8,
+   "id": "pyargs-root-conftest-fixtures",
+   "public_api": "--pyargs / conftest.py fixtures",
+   "changelog_check": "undocumented",
+   "tested_in_vB": false,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": false,
+   "fixed_in_9.2.0": true,
+   "kw": [
+    "#14683"
+   ],
+   "vB_tail": "def test_it(shared_fixture):\nE       fixture 'shared_fixture' not found\n>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory\n>       use 'pytest --fixtures [testpath]' for help on them.\n\n<tmp>/probe-yihxxx_o/work/pkg/test_it.py:1\n=========================== short test summary info ============================\nERROR pkg/test_it.py::test_it\n1 error in 0.01s\n\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-yihxxx_o/probe.py\", line 17, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+  },
+  {
+   "n": 9,
+   "id": "indirect-parametrize-of-parametrized-fixture",
+   "public_api": "pytest.mark.parametrize(indirect=True) with pytest.fixture(params=...)",
+   "changelog_check": "undocumented",
+   "tested_in_vB": false,
+   "verdict": "divergence",
+   "exception": "AssertionError",
+   "reason": null,
+   "violations": null,
+   "fixed_in_9.1.1": true,
+   "fixed_in_9.2.0": true,
+   "kw": [
+    "#14591"
+   ],
+   "vB_tail": "\n==================================== ERRORS ====================================\n___________________ ERROR collecting test_indirect_param.py ____________________\ntest_indirect_param.py::test_it: duplicate parametrization of 'fix'\n=========================== short test summary info ============================\nERROR test_indirect_param.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.14s\n\n\nTraceback (most recent call last):\n  File \"<tmp>/probe-992i6m5p/probe.py\", line 15, in <module>\n    assert r.returncode == 0, r.returncode\n           ^^^^^^^^^^^^^^^^^\nAssertionError: 2\n"
+  }
+ ]
+}

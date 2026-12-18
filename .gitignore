@@ -1,0 +1,29 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+
+# Virtual environments / caches
+.venv/
+.venvs/
+.cache/
+
+# Secrets (keys are only ever read from the SUBQ_API_KEY env var)
+*.env
+.env*
+*.pem
+*.key
+
+# Large / regenerable artifacts
+packs/
+*.sse
+*.mp4
+*.mp3
+*.wav
+demo/.build/
+eval/ground_truth/upstream/
+eval/ground_truth/wt-*/

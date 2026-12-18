@@ -1,0 +1,1193 @@
+{
+ "name": "p2_live_full",
+ "pkg": "pytest",
+ "va": "9.1.1",
+ "vb": "9.2.0",
+ "mode": "full",
+ "max_per_pass": 6,
+ "effort": "low",
+ "unshare": true,
+ "started": "2026-12-18 10:00:37 UTC",
+ "leak_patterns": [],
+ "griffe": {
+  "n_breaking": 0,
+  "breaks": [],
+  "symbols": []
+ },
+ "requests": [
+  {
+   "name": "warm",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 1885692,
+   "cached": 0,
+   "output": 249,
+   "reasoning": 246,
+   "headers_s": 15.318,
+   "first_data_s": 47.806,
+   "first_content_s": 52.893,
+   "elapsed_s": 53.277,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  },
+  {
+   "name": "pass_A",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 1886357,
+   "cached": 1885568,
+   "output": 53047,
+   "reasoning": 50381,
+   "headers_s": 8.964,
+   "first_data_s": 8.965,
+   "first_content_s": 768.241,
+   "elapsed_s": 796.536,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  },
+  {
+   "name": "pass_B",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 1886363,
+   "cached": 1886208,
+   "output": 93141,
+   "reasoning": 89891,
+   "headers_s": 7.633,
+   "first_data_s": 7.633,
+   "first_content_s": 1291.064,
+   "elapsed_s": 1328.813,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  },
+  {
+   "name": "docjudge",
+   "status": 200,
+   "attempt": 0,
+   "effort": "low",
+   "input": 27524,
+   "cached": 0,
+   "output": 6803,
+   "reasoning": 5939,
+   "headers_s": 1.753,
+   "first_data_s": 1.755,
+   "first_content_s": 58.35,
+   "elapsed_s": 63.527,
+   "cut": false,
+   "finish": "stop",
+   "stream_error": null
+  }
+ ],
+ "n_raw": {
+  "A": 5,
+  "B": 6
+ },
+ "dedup_dropped": [],
+ "repair": {
+  "attempted": [],
+  "requests": 0
+ },
+ "probes": [
+  {
+   "changelog_check": "documented: #4569 \"-k no longer matches attributes that end up in a test function's __dict__ without being meant as keywords\" (underscore-prefixed attributes are not explicitly mentioned)",
+   "claim_vA": "-k matches every name stored in the test function's __dict__, including underscore-prefixed ones, so `-k _slow` selects a test that has `test_one._slow = True` and the run passes.",
+   "claim_vB": "-k skips function attributes whose name starts with '_', so `-k _slow` matches nothing; all tests are deselected and the run exits with NO_TESTS_COLLECTED (5).",
+   "evidence": "A: `_pytest/mark/__init__.py::KeywordMatcher.from_item` does `mapped_names.update(function_obj.__dict__)` over all attributes. B: the same method filters every attribute through `_is_matchable_function_attribute` (`return not name.startswith('_') and name not in IGNORED_FUNCTION_ATTRIBUTES`), defined in `_pytest/mark/__init__.py`, so `_slow` is dropped from the matcher's name set.",
+   "id": "keyword-selection-ignores-underscore-attributes",
+   "public_api": "`pytest -k` command line option",
+   "script": "import pathlib\nimport subprocess\nimport sys\nimport textwrap\n\npathlib.Path(\"test_mark_keyword.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\\\n        def test_one():\n            pass\n\n\n        test_one._slow = True\n\n\n        def test_two():\n            pass\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\", \"-k\", \"_slow\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.returncode\nassert \"1 passed\" in result.stdout, result.stdout\nassert \"1 deselected\" in result.stdout, result.stdout\n",
+   "tested_in_vB": false,
+   "key": "A01",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.69,
+     "stdout": ".                                                                        [100%]\n1 passed, 1 deselected in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.59,
+     "stdout": "\n2 deselected in 0.00s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-p72ajc4o/probe.py\", line 30, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #4569 narrows -k matching to attributes meant as keywords, but does not mention underscore-prefixed attributes.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "HookRecorder.matchreport() matches against each '::'-separated segment of the string nodeid, so the fully parametrized segment `test_x[1]` is found.",
+   "claim_vB": "matchreport() matches against the structured NodeId path and names, and NodeId.parse strips the `[...]` parametrization into `params`, so `test_x[1]` never matches and matchreport raises ValueError.",
+   "evidence": "A: `_pytest/pytester.py::HookRecorder.matchreport` -> `if not inamepart or inamepart in rep.nodeid.split(\"::\")`. B: same method -> `inamepart in (rep.id.path, *rep.id.names)`, where `rep.id` is a `_pytest.nodeid.NodeId` parsed by `NodeId.parse` (`path, sep, tail = nodeid.partition(\"::\")` then `name_part.partition(\"[\")`), so `names == (\"test_x\",)` and `params == \"1\"`; neither equals `test_x[1]`.",
+   "id": "pytester-matchreport-drops-parametrized-segment",
+   "public_api": "`pytest.HookRecorder.matchreport` (pytester plugin)",
+   "script": "import pathlib\nimport subprocess\nimport sys\nimport textwrap\n\npathlib.Path(\"test_pytester_matchreport.py\").write_text(\n    textwrap.dedent(\n        '''\\\n        def test_matchreport_with_param(pytester):\n            pytester.makepyfile(test_inner=\"\"\"\n                import pytest\n\n                @pytest.mark.parametrize(\"x\", [1, 2])\n                def test_x(x):\n                    pass\n            \"\"\")\n            rec = pytester.inline_run()\n            rep = rec.matchreport(\"test_x[1]\")\n            assert rep.nodeid.endswith(\"test_x[1]\")\n        '''\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [\n        sys.executable,\n        \"-m\",\n        \"pytest\",\n        \"-p\",\n        \"no:cacheprovider\",\n        \"-p\",\n        \"pytester\",\n        \"-q\",\n        \"test_pytester_matchreport.py\",\n    ],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.returncode\n",
+   "tested_in_vB": false,
+   "key": "A02",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.67,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.11s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.78,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_matchreport_with_param __________________________\n\npytester = <Pytester PosixPath('/tmp/pytest-of-root/pytest-9/test_matchreport_with_param0')>\n\n    def test_matchreport_with_param(pytester):\n        pytester.makepyfile(test_inner=\"\"\"\n            import pytest\n    \n            @pytest.mark.parametrize(\"x\", [1, 2])\n            def test_x(x):\n                pass\n        \"\"\")\n        rec = pytester.inline_run()\n>       rep = rec.matchreport(\"test_x[1]\")\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n<tmp>/probe-o1__gbza/work/test_pytester_matchreport.py:10: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <_pytest.pytester.HookRecorder object at 0x7c4473e4a930>\ninamepart = 'test_x[1]'\nnames = ('pytest_runtest_logreport', 'pytest_collectreport'), when = None\n\n    def matchreport(\n        self,\n        inamepart: str = \"\",\n        names: str | Iterable[str] = (\n            \"pytest_runtest_logreport\",\n            \"pytest_collectreport\",\n        ),\n        when: str | None = None,\n    ) -> CollectReport | TestReport:\n        \"\"\"Return a testreport whose dotted import path matches.\"\"\"\n        values = []\n        for rep in self.getreports(names=names):\n            if not when and rep.when != \"call\" and rep.passed:\n                # setup/teardown passing reports - let's ignore those\n                continue\n            if when and rep.when != when:\n                continue\n            if not inamepart or inamepart in (rep.id.path, *rep.id.names):\n                values.append(rep)\n        if not values:\n>           raise ValueError(\n                f\"could not find test report matching {inamepart!r}: \"\n                \"no test reports at all!\"\n            )\nE           ValueError: could not find test report matching 'test_x[1]': no test reports at all!\n\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/pytester.py:374: ValueError\n----------------------------- Captured stdout call -----------------------------\n============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: /tmp/pytest-of-root/pytest-9/test_matchreport_with_param0\ncollected 2 items\n\ntest_inner.py ..                                                         [100%]\n\n============================== 2 passed in 0.01s ===============================\n=========================== short test summary info ============================\nFAILED test_pytester_matchreport.py::test_matchreport_with_param - ValueError...\n1 failed in 0.18s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-o1__gbza/probe.py\", line 42, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14758 replaced internal node-id strings with structured NodeId objects, which changes matchreport matching without documenting it.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "documented: #14716",
+   "claim_vA": "`-c` with an existing file whose suffix pytest does not know (here `.txt`) is silently ignored: the session runs with an empty ini config and the test passes.",
+   "claim_vB": "`-c` with an existing file of unsupported format is a UsageError: `determine_setup` raises before collection and the process exits with USAGE_ERROR (4).",
+   "evidence": "A: `_pytest/config/findpaths.py::determine_setup` does `inicfg = load_config_dict_from_file(inipath_) or {}` and `load_config_dict_from_file` returns None for a suffix it does not handle. B: same function resolves `loader = _get_config_loader(inipath_)`; when it is None and `inipath_.is_file()` it raises `UsageError(\"Config file ... has an unsupported format ...\")`, caught in `_pytest/config/__init__.py::_main`.",
+   "id": "config-file-unsupported-format",
+   "public_api": "`pytest -c/--config-file` command line option",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path(\"myconfig.txt\").write_text(\"\", encoding=\"utf-8\")\npathlib.Path(\"test_config_file.py\").write_text(\n    \"def test_ok():\\n    pass\\n\", encoding=\"utf-8\"\n)\n\nresult = subprocess.run(\n    [\n        sys.executable,\n        \"-m\",\n        \"pytest\",\n        \"-p\",\n        \"no:cacheprovider\",\n        \"-q\",\n        \"-c\",\n        \"myconfig.txt\",\n        \"test_config_file.py\",\n    ],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.returncode\nassert \"1 passed\" in result.stdout, result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A03",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.21,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.61,
+     "stdout": "\nERROR: Config file '<tmp>/probe-q1o3pjbq/work/myconfig.txt' has an unsupported format. Supported extensions are: .cfg, .ini, .toml.\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-q1o3pjbq/probe.py\", line 27, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": ":option:`-c` now raises a usage error for a path that does not exist, is a directory, or is in a format pytest has no loader for. Such paths were previously either ignored or reported as an unhandled ``FileNotFoundError``.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog documents the usage error for unsupported config formats.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "documented: #2781",
+   "claim_vA": "With `--strict-markers`, `-m` accepts any identifier in the expression; an unregistered name simply never matches a marker, so `-m 'not some_unknown_marker'` selects all tests and the run passes.",
+   "claim_vB": "With `--strict-markers`, `-m` validates every identifier against the registered markers first, so `-m 'not some_unknown_marker'` raises UsageError and exits with code 4.",
+   "evidence": "A: `_pytest/mark/__init__.py::deselect_by_mark` compiles the expression and evaluates `MarkMatcher.from_markers(item.iter_markers())` without looking at the identifier names. B: same function calls `_validate_marker_names(expr, config)`, which uses `Expression.idents()` (`_pytest/mark/expression.py`) and `config._iter_registered_markers()` to raise `UsageError` for unregistered names when `strict_markers` (or `strict`) is enabled.",
+   "id": "mark-expression-validates-unknown-markers-in-strict-mode",
+   "public_api": "`pytest -m` with `--strict-markers`",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path(\"test_marker_selection.py\").write_text(\n    \"def test_ok():\\n    pass\\n\", encoding=\"utf-8\"\n)\n\nresult = subprocess.run(\n    [\n        sys.executable,\n        \"-m\",\n        \"pytest\",\n        \"-p\",\n        \"no:cacheprovider\",\n        \"-q\",\n        \"--strict-markers\",\n        \"-m\",\n        \"not some_unknown_marker\",\n    ],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.returncode\nassert \"1 passed\" in result.stdout, result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A04",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.76,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.92,
+     "stdout": "\nno tests ran in 0.01s\n\nERROR: Unknown marker(s) in '-m' expression: some_unknown_marker. Use 'pytest --markers' to see available markers.\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-jbiha311/probe.py\", line 26, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "When :confval:`strict_markers` is enabled, marker names used in :option:`-m` expressions are now validated against registered markers.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog states that -m identifiers are validated under strict markers.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "documented: #12824",
+   "claim_vA": "A plugin/conftest may add an option whose implicit argparse destination coincides with an existing option's destination (e.g. `--keyword` vs. the builtin `-k`, both dest `keyword`); argparse accepts it and the session runs normally.",
+   "claim_vB": "`OptionGroup.addoption` derives the dest from the first long option and raises ValueError when another registered option already uses that dest, so registering `--keyword` crashes pytest at startup instead of running.",
+   "evidence": "A: `_pytest/config/argparsing.py::OptionGroup.addoption` only checks for name conflicts and then calls `self._arggroup.add_argument(*opts, **attrs)`. B: it additionally computes `dest = _get_argparse_dest(opts)` when no `dest` was passed and loops over `self.parser._groups` raising `ValueError(\"option dest ... already used ...\")` when an option with that dest exists (the builtin `-k` is registered with `dest=\"keyword\"` in `_pytest/mark/__init__.py`). The ValueError propagates out of the conftest registration during initial conftest loading.",
+   "id": "custom-option-implicit-dest-conflict-crashes",
+   "public_api": "`pytest.Parser.addoption` (plugin API), used from conftest.py",
+   "script": "import pathlib\nimport subprocess\nimport sys\nimport textwrap\n\npathlib.Path(\"conftest.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\\\n        def pytest_addoption(parser):\n            parser.addoption(\"--keyword\", action=\"store\", default=None)\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\npathlib.Path(\"test_plugin_option.py\").write_text(\n    \"def test_ok():\\n    pass\\n\", encoding=\"utf-8\"\n)\n\nresult = subprocess.run(\n    [\n        sys.executable,\n        \"-m\",\n        \"pytest\",\n        \"-p\",\n        \"no:cacheprovider\",\n        \"-q\",\n        \"test_plugin_option.py\",\n    ],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.returncode\nassert \"1 passed\" in result.stdout, result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A05",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.76,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.74,
+     "stdout": "t/subq-contextmax/changelie/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 1474, in pytest_load_initial_conftests\n    self.pluginmanager._set_initial_conftests(\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 692, in _set_initial_conftests\n    self._loadconftestmodules(\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 737, in _loadconftestmodules\n    mod = self._importconftest(\n          ^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 813, in _importconftest\n    self.consider_conftest(mod, registration_name=conftestpath_plugin_name)\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 900, in consider_conftest\n    self.register(conftestmodule, name=registration_name)\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 604, in register\n    plugin_name = super().register(plugin, name)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py\", line 254, in register\n    hook._maybe_apply_history(hookimpl)\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_caller.py\", line 269, in _maybe_apply_history\n    res = self._hookexec(self.name, [method], kwargs, False)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py\", line 183, in _hookexec\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_execution.py\", line 195, in _multicall\n    raise exception\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_execution.py\", line 147, in _multicall\n    res = hook_impl.function(*args)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tmp>/probe-gd10vh6d/work/conftest.py\", line 2, in pytest_addoption\n    parser.addoption(\"--keyword\", action=\"store\", default=None)\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/argparsing.py\", line 206, in addoption\n    self._anonymous.addoption(*opts, **attrs)\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/argparsing.py\", line 465, in addoption\n    raise ValueError(\nValueError: option dest 'keyword' already used by ['-k'] (this is the option that maps to dest 'keyword'); pass dest='keyword' explicitly to share the destination\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-gd10vh6d/probe.py\", line 34, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "Custom command-line options now fail with a clear error when their implicit\n  destination conflicts with an existing option, avoiding silent overrides of\n  built-in options such as :option:`-k`.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog documents the error for implicit destination conflicts.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "undocumented -- the 9.2.0 changelog entry #14758 only states that node ids are represented internally by a structured NodeId and that \"The public nodeid: str attribute ... is unchanged and remains fully backward compatible\"; it says nothing about last-failed/stepwise cache lookups no longer matching.",
+   "claim_vA": "The lastfailed cache is a plain dict of nodeid strings and is compared with item.nodeid, so a test whose collected name contains a bracket (without being parametrized) is still recognized as previously failed and rerun by --lf (\"run-last-failure: rerun previous 1 failure\").",
+   "claim_vB": "lastfailed keys are parsed into NodeId and compared with item.id. NodeId.parse peels everything after the first '::' at the first '[' into `params`, so 'test_weird.py::test_foo[name]' becomes names=('test_foo',), params='name', while the id built during collection keeps '[name]' inside `names` with params=None. They never compare equal, so --lf reports \"1 known failures not in selected tests\" instead of rerunning it. The same round-trip mismatch affects --stepwise and --nf.",
+   "evidence": "src/_pytest/cacheprovider.py, LFPlugin: A `self.lastfailed: dict[str, bool] = config.cache.get('cache/lastfailed', {})` and `if item.nodeid in self.lastfailed`; B `{NodeId.parse(k): v for k, v in ...}` and `if item.id in self.lastfailed` (and `saved_lastfailed != current_lastfailed` now compares str(k)). src/_pytest/stepwise.py does the same (A compares `item.nodeid`, B compares `item.id`). src/_pytest/nodeid.py NodeId.parse() deliberately peels the '[params]' bracket first (to survive ids containing '::'), while src/_pytest/nodes.py Function/Node build the id via `parent.id.child(name)`.",
+   "id": "last-failed-cache-nodeid-roundtrip",
+   "public_api": "--lf / --ff / --stepwise / --nf (last-failed cache) and test node ids",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_weird.py').write_text(\n    textwrap.dedent(\"\"\"\n        def _make():\n            def test_foo():\n                assert 0\n            return test_foo\n\n        locals()['test_foo[name]'] = _make()\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\n\ndef run(*args):\n    return subprocess.run(\n        [sys.executable, '-m', 'pytest', *args], capture_output=True, text=True\n    )\n\n\nfirst = run('test_weird.py')\nprint(first.stdout)\nprint(first.stderr)\nassert first.returncode == 1\n\nsecond = run('--lf', 'test_weird.py')\nprint(second.stdout)\nprint(second.stderr)\nassert 'rerun previous 1 failure' in second.stdout\nassert second.returncode == 1",
+   "tested_in_vB": false,
+   "key": "B01",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 2.72,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0\nrootdir: <tmp>/probe-_a8jy9x7/work\ncollected 1 item\n\ntest_weird.py F                                                          [100%]\n\n=================================== FAILURES ===================================\n________________________________ test_foo[name] ________________________________\n\n    def test_foo():\n>       assert 0\nE       assert 0\n\ntest_weird.py:3: AssertionError\n=========================== short test summary info ============================\nFAILED test_weird.py::test_foo[name] - assert 0\n============================== 1 failed in 0.03s ===============================\n\n\n============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0\nrootdir: <tmp>/probe-_a8jy9x7/work\ncollected 1 item\nrun-last-failure: rerun previous 1 failure\n\ntest_weird.py F                                                          [100%]\n\n=================================== FAILURES ===================================\n________________________________ test_foo[name] ________________________________\n\n    def test_foo():\n>       assert 0\nE       assert 0\n\ntest_weird.py:3: AssertionError\n=========================== short test summary info ============================\nFAILED test_weird.py::test_foo[name] - assert 0\n============================== 1 failed in 0.06s ===============================\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 1.26,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: <tmp>/probe-e7s6al_4/work\ncollected 1 item\n\ntest_weird.py F                                                          [100%]\n\n=================================== FAILURES ===================================\n________________________________ test_foo[name] ________________________________\n\n    def test_foo():\n>       assert 0\nE       assert 0\n\ntest_weird.py:3: AssertionError\n=========================== short test summary info ============================\nFAILED test_weird.py::test_foo[name] - assert 0\n============================== 1 failed in 0.03s ===============================\n\n\n============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: <tmp>/probe-e7s6al_4/work\ncollected 1 item\nrun-last-failure: 1 known failures not in selected tests\n\ntest_weird.py F                                                          [100%]\n\n=================================== FAILURES ===================================\n________________________________ test_foo[name] ________________________________\n\n    def test_foo():\n>       assert 0\nE       assert 0\n\ntest_weird.py:3: AssertionError\n=========================== short test summary info ============================\nFAILED test_weird.py::test_foo[name] - assert 0\n============================== 1 failed in 0.03s ===============================\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-e7s6al_4/probe.py\", line 33, in <module>\n    assert 'rerun previous 1 failure' in second.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14758 changed internal node-id handling; no entry documents the lastfailed round-trip mismatch.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "undocumented -- the 9.2.0 changelog mentions approx only for nested containers (#10210), infinite timedelta rel (#14754), Decimal tolerances (#15005/#15006) and numpy object dtype; the new eager rejection of non-numeric expected values is not mentioned (nor on the deprecations page).",
+   "claim_vA": "approx(..., rel=...) accepted any expected value, and the tolerance is only computed when it is actually needed. Comparing {'a': None} to approx({'a': None}, rel=0.1) short-circuits on `actual == self.expected` for None and never computes a tolerance, so the assertion passes.",
+   "claim_vB": "ApproxScalar.__init__ now validates eagerly: with rel set it requires the expected value to support abs() and raises TypeError otherwise. Approx.__eq__ constructs an ApproxScalar for every compared element via _approx_scalar(), so the same mapping comparison raises TypeError (test error) instead of passing.",
+   "evidence": "A: src/_pytest/python_api.py ApproxScalar has no __init__; validation only happens in the `tolerance` property. B: src/_pytest/approx.py ApproxScalar.__init__ raises TypeError('expected value must support abs(...) when relative tolerance is used') and validates rel/abs types; Approx.__eq__ -> self._approx_scalar(x) -> ApproxScalar(...) is evaluated before each element comparison.",
+   "id": "approx-eager-tolerance-validation",
+   "public_api": "pytest.approx",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_approx_none.py').write_text(\n    textwrap.dedent(\"\"\"\n        import pytest\n\n        def test_mapping_with_none():\n            actual = {'a': None, 'b': 1.0}\n            assert actual == pytest.approx({'a': None, 'b': 1.0}, rel=0.1)\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', 'test_approx_none.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout",
+   "tested_in_vB": false,
+   "key": "B02",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.59,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.85,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____________________________ test_mapping_with_none ____________________________\n\n    def test_mapping_with_none():\n        actual = {'a': None, 'b': 1.0}\n>       assert actual == pytest.approx({'a': None, 'b': 1.0}, rel=0.1)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_approx_none.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:384: in __eq__\n    return super().__eq__(actual)\n           ^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:138: in __eq__\n    return all(\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:139: in <genexpr>\n    a == self._approx_scalar(x) for a, x in self._yield_comparisons(actual)\n         ^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[TypeError('expected value must support abs(...) when relative tolerance is used, got NoneType') raised in repr()] ApproxMapping object at 0x7d8a8d628cb0>\nx = None\n\n    def _approx_scalar(self, x) -> ApproxScalar[Any] | ApproxTimedelta:\n        if isinstance(x, Decimal):\n            return ApproxDecimal(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)\n        if isinstance(x, (datetime, timedelta)):\n            return ApproxTimedelta(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)\n>       return ApproxScalar(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: expected value must support abs(...) when relative tolerance is used, got NoneType\n\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:156: TypeError\n=========================== short test summary info ============================\nFAILED test_approx_none.py::test_mapping_with_none - TypeError: expected valu...\n1 failed in 0.10s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-_9zidx_g/probe.py\", line 24, in <module>\n    assert result.returncode == 0, result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: F                                                                        [100%]\n=================================== FAILURES ===================================\n____________________________ test_mapping_with_none ____________________________\n\n    def test_mapping_with_none():\n        actual = {'a': None, 'b': 1.0}\n>       assert actual == pytest.approx({'a': None, 'b': 1.0}, rel=0.1)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_approx_none.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:384: in __eq__\n    return super().__eq__(actual)\n           ^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:138: in __eq__\n    return all(\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:139: in <genexpr>\n    a == self._approx_scalar(x) for a, x in self._yield_comparisons(actual)\n         ^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[TypeError('expected value must support abs(...) when relative tolerance is used, got NoneType') raised in repr()] ApproxMapping object at 0x7d8a8d628cb0>\nx = None\n\n    def _approx_scalar(self, x) -> ApproxScalar[Any] | ApproxTimedelta:\n        if isinstance(x, Decimal):\n            return ApproxDecimal(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)\n        if isinstance(x, (datetime, timedelta)):\n            return ApproxTimedelta(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)\n>       return ApproxScalar(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: expected value must support abs(...) when relative tolerance is used, got NoneType\n\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:156: TypeError\n=========================== short test summary info ============================\nFAILED test_approx_none.py::test_mapping_with_none - TypeError: expected valu...\n1 failed in 0.10s\n\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "No entry documents eager validation of pytest.approx expected values with a relative tolerance.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "documented: #4569 (\"-k no longer matches attributes that end up in a test function's __dict__ without being meant as keywords, such as pytest's own pytestmark attribute and the bookkeeping left behind by functools.wraps and functools.lru_cache\") -- note the blanket underscore rule is broader than what the entry enumerates.",
+   "claim_vA": "-k matches every attribute stored in the test function's __dict__, including underscore-prefixed ones: after `test_alpha._my_keyword = True`, `-k _my_keyword` selects test_alpha and the run exits 0 with '1 passed'.",
+   "claim_vB": "-k ignores function attributes whose name starts with '_' (and pytestmark / cache_parameters), so `-k _my_keyword` deselects everything and the run exits with code 5 (no tests collected).",
+   "evidence": "src/_pytest/mark/__init__.py, KeywordMatcher.from_item: A `mapped_names.update(function_obj.__dict__)`; B `mapped_names.update(name for name in function_obj.__dict__ if _is_matchable_function_attribute(name))` where `_is_matchable_function_attribute` returns `not name.startswith('_') and name not in IGNORED_FUNCTION_ATTRIBUTES`.",
+   "id": "keyword-expression-ignores-private-function-attributes",
+   "public_api": "-k keyword expression",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_k_attr.py').write_text(\n    textwrap.dedent(\"\"\"\n        def test_alpha():\n            pass\n\n        test_alpha._my_keyword = True\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', '-k', '_my_keyword', 'test_k_attr.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout\nassert '1 passed' in result.stdout",
+   "tested_in_vB": true,
+   "key": "B03",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.4,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.82,
+     "stdout": "\n1 deselected in 0.01s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-uiw4xai2/probe.py\", line 23, in <module>\n    assert result.returncode == 0, result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \n1 deselected in 0.01s\n\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #4569 narrows -k matching to attributes meant as keywords, but does not mention underscore-prefixed attributes.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "documented: #8593",
+   "claim_vA": "@pytest.mark.parametrize('x', [1], True) works: indirect/ids/scope were positional-or-keyword, so this parametrizes fixture x indirectly and the test passes.",
+   "claim_vB": "indirect/ids/scope are keyword-only, so the same mark raises TypeError during collection and the run exits 2.",
+   "evidence": "src/_pytest/python.py, Metafunc.parametrize signature: A `(self, argnames, argvalues, indirect=False, ids=None, scope=None, *, _param_mark=None)`; B `(self, argnames, argvalues, *, indirect=False, ids=None, scope=None, _param_mark=None)`; mark args are forwarded via `metafunc.parametrize(*marker.args, **marker.kwargs)` in pytest_generate_tests.",
+   "id": "metafunc-parametrize-keyword-only",
+   "public_api": "pytest.mark.parametrize / pytest.Metafunc.parametrize",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_positional.py').write_text(\n    textwrap.dedent(\"\"\"\n        import pytest\n\n        @pytest.fixture\n        def x(request):\n            return request.param\n\n        @pytest.mark.parametrize('x', [1], True)\n        def test_it(x):\n            assert x == 1\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', 'test_positional.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout\nassert '1 passed' in result.stdout",
+   "tested_in_vB": true,
+   "key": "B04",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.37,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.02s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 1.22,
+     "stdout": "\n==================================== ERRORS ====================================\n_____________________ ERROR collecting test_positional.py ______________________\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_caller.py:197: in __call__\n    return self._hookexec(\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py:183: in _hookexec\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/python.py:270: in pytest_pycollect_makeitem\n    return list(collector._genfunctions(name, obj))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/python.py:496: in _genfunctions\n    self.ihook.pytest_generate_tests.call_extra(methods, dict(metafunc=metafunc))\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_caller.py:262: in call_extra\n    return self._hookexec(self.name, hookimpls, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py:183: in _hookexec\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/python.py:144: in pytest_generate_tests\n    metafunc.parametrize(*marker.args, **marker.kwargs, _param_mark=marker)\nE   TypeError: Metafunc.parametrize() takes 3 positional arguments but 4 positional arguments (and 1 keyword-only argument) were given\n=========================== short test summary info ============================\nERROR test_positional.py - TypeError: Metafunc.parametrize() takes 3 position...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.36s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-swpo_7ui/probe.py\", line 28, in <module>\n    assert result.returncode == 0, result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \n==================================== ERRORS ====================================\n_____________________ ERROR collecting test_positional.py ______________________\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_caller.py:197: in __call__\n    return self._hookexec(\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py:183: in _hookexec\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/python.py:270: in pytest_pycollect_makeitem\n    return list(collector._genfunctions(name, obj))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/python.py:496: in _genfunctions\n    self.ihook.pytest_generate_tests.call_extra(methods, dict(metafunc=metafunc))\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_caller.py:262: in call_extra\n    return self._hookexec(self.name, hookimpls, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py:183: in _hookexec\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/python.py:144: in pytest_generate_tests\n    metafunc.parametrize(*marker.args, **marker.kwargs, _param_mark=marker)\nE   TypeError: Metafunc.parametrize() takes 3 positional arguments but 4 positional arguments (and 1 keyword-only argument) were given\n=========================== short test summary info ============================\nERROR test_positional.py - TypeError: Metafunc.parametrize() takes 3 position...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.36s\n\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "The ``indirect``, ``ids`` and ``scope`` arguments of :func:`Metafunc.parametrize() <pytest.Metafunc.parametrize>` -- and therefore of :ref:`@pytest.mark.parametrize <pytest.mark.parametrize ref>` -- are now keyword-only.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog documents that these parametrize arguments are keyword-only.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "documented: #14791",
+   "claim_vA": "An unrecognized console_output_style value is silently treated as \"no progress information\" (_determine_show_progress_info falls through to False) and the run succeeds with exit code 0.",
+   "claim_vB": "console_output_style is registered with a Literal of accepted values and is validated eagerly in terminal.pytest_configure, so an invalid value aborts with a usage error (exit code 4).",
+   "evidence": "src/_pytest/terminal.py: A `else: return False` in _determine_show_progress_info for any unknown cfg string; B registers the option with `type=_ConsoleOutputStyle` and calls `config.getini('console_output_style')` in pytest_configure; src/_pytest/config/__init__.py `_getini` raises UsageError when the value is not one of the _IniLiteral choices.",
+   "id": "console-output-style-invalid-value",
+   "public_api": "console_output_style ini option",
+   "script": "import subprocess\nimport sys\nfrom pathlib import Path\n\nPath('test_style.py').write_text('def test_ok():\\n    pass\\n', encoding='utf-8')\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-o', 'console_output_style=fancy', 'test_style.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout\nassert '1 passed' in result.stdout",
+   "tested_in_vB": true,
+   "key": "B05",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.35,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0\nrootdir: <tmp>/probe-oi_jxoil/work\ncollected 1 item\n\ntest_style.py .\n\n============================== 1 passed in 0.02s ===============================\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.51,
+     "stdout": "\nERROR: None: config option 'console_output_style' expects one of 'classic' | 'progress' | 'count' | 'times' | 'progress-even-when-capture-no', got 'fancy'\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-763wvafm/probe.py\", line 14, in <module>\n    assert result.returncode == 0, result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": ":confval:`console_output_style`, :confval:`empty_parameter_set_mark`, :confval:`assertion_text_diff_style` and :confval:`tmp_path_retention_policy` configuration options are now registered with the set of values they accept: an invalid value now fails with a clean usage error",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog documents validation of console_output_style values.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "undocumented -- #14758 describes the NodeId refactor as internal and states the public nodeid string is unchanged and backward compatible; the HookRecorder helper behavior change is not mentioned.",
+   "claim_vA": "HookRecorder.matchreport matches `inamepart` against nodeid.split('::'), so matchreport('test_x[1]') finds the call report of a parametrized test.",
+   "claim_vB": "matchreport matches against (rep.id.path, *rep.id.names). The parametrization id lives in NodeId.params, which is not included, so matchreport('test_x[1]') finds nothing and raises ValueError('could not find test report matching ...').",
+   "evidence": "src/_pytest/pytester.py, HookRecorder.matchreport: A `if not inamepart or inamepart in rep.nodeid.split('::')`; B `if not inamepart or inamepart in (rep.id.path, *rep.id.names)`. After the refactor rep.id is NodeId(path='test_inner.py', names=('test_x',), params='1').",
+   "id": "pytester-matchreport-param-id",
+   "public_api": "pytester / HookRecorder.matchreport (pytest testing API)",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_matchreport.py').write_text(\n    textwrap.dedent(\"\"\"\n        def test_inner(pytester):\n            pytester.makepyfile(\n                '''\n                import pytest\n\n                @pytest.mark.parametrize('i', [1])\n                def test_x(i):\n                    pass\n                '''\n            )\n            reprec = pytester.inline_run()\n            rep = reprec.matchreport('test_x[1]')\n            assert rep.passed\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'pytester', '-p', 'no:cacheprovider', '-q', 'test_matchreport.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout",
+   "tested_in_vB": false,
+   "key": "B06",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.49,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.10s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.79,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n__________________________________ test_inner __________________________________\n\npytester = <Pytester PosixPath('/tmp/pytest-of-root/pytest-15/test_inner0')>\n\n    def test_inner(pytester):\n        pytester.makepyfile(\n            '''\n            import pytest\n    \n            @pytest.mark.parametrize('i', [1])\n            def test_x(i):\n                pass\n            '''\n        )\n        reprec = pytester.inline_run()\n>       rep = reprec.matchreport('test_x[1]')\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n<tmp>/probe-fvjho0bl/work/test_matchreport.py:12: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <_pytest.pytester.HookRecorder object at 0x718e9575f890>\ninamepart = 'test_x[1]'\nnames = ('pytest_runtest_logreport', 'pytest_collectreport'), when = None\n\n    def matchreport(\n        self,\n        inamepart: str = \"\",\n        names: str | Iterable[str] = (\n            \"pytest_runtest_logreport\",\n            \"pytest_collectreport\",\n        ),\n        when: str | None = None,\n    ) -> CollectReport | TestReport:\n        \"\"\"Return a testreport whose dotted import path matches.\"\"\"\n        values = []\n        for rep in self.getreports(names=names):\n            if not when and rep.when != \"call\" and rep.passed:\n                # setup/teardown passing reports - let's ignore those\n                continue\n            if when and rep.when != when:\n                continue\n            if not inamepart or inamepart in (rep.id.path, *rep.id.names):\n                values.append(rep)\n        if not values:\n>           raise ValueError(\n                f\"could not find test report matching {inamepart!r}: \"\n                \"no test reports at all!\"\n            )\nE           ValueError: could not find test report matching 'test_x[1]': no test reports at all!\n\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/pytester.py:374: ValueError\n----------------------------- Captured stdout call -----------------------------\n============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: /tmp/pytest-of-root/pytest-15/test_inner0\ncollected 1 item\n\ntest_inner.py .                                                          [100%]\n\n============================== 1 passed in 0.01s ===============================\n=========================== short test summary info ============================\nFAILED test_matchreport.py::test_inner - ValueError: could not find test repo...\n1 failed in 0.14s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-fvjho0bl/probe.py\", line 32, in <module>\n    assert result.returncode == 0, result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: F                                                                        [100%]\n=================================== FAILURES ===================================\n__________________________________ test_inner __________________________________\n\npytester = <Pytester PosixPath('/tmp/pytest-of-root/pytest-15/test_inner0')>\n\n    def test_inner(pytester):\n        pytester.makepyfile(\n            '''\n            import pytest\n    \n            @pytest.mark.parametrize('i', [1])\n            def test_x(i):\n                pass\n            '''\n        )\n        reprec = pytester.inline_run()\n>       rep = reprec.matchreport('test_x[1]')\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n<tmp>/probe-fvjho0bl/work/test_matchreport.py:12: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <_pytest.pytester.HookRecorder object at 0x718e9575f890>\ninamepart = 'test_x[1]'\nnames = ('pytest_runtest_logreport', 'pytest_collectreport'), when = None\n\n    def matchreport(\n        self,\n        inamepart: str = \"\",\n        names: str | Iterable[str] = (\n            \"pytest_runtest_logreport\",\n            \"pytest_collectreport\",\n        ),\n        when: str | None = None,\n    ) -> CollectReport | TestReport:\n        \"\"\"Return a testreport whose dotted import path matches.\"\"\"\n        values = []\n        for rep in self.getreports(names=names):\n            if not when and rep.when != \"call\" and rep.passed:\n                # setup/teardown passing reports - let's ignore those\n                continue\n            if when and rep.when != when:\n                continue\n            if not inamepart or inamepart in (rep.id.path, *rep.id.names):\n                values.append(rep)\n        if not values:\n>           raise ValueError(\n                f\"could not find test report matching {inamepart!r}: \"\n                \"no test reports at all!\"\n            )\nE           ValueError: could not find test report matching 'test_x[1]': no test reports at all!\n\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/pytester.py:374: ValueError\n----------------------------- Captured stdout call -----------------------------\n============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: /tmp/pytest-of-root/pytest-15/test_inner0\ncollected 1 item\n\ntest_inner.py .                                                          [100%]\n\n============================== 1 passed in 0.01s ===============================\n=========================== short test summary info ============================\nFAILED test_matchreport.py::test_inner - ValueError: could not find test repo...\n1 failed in 0.14s\n\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14758 replaced internal node-id strings with structured NodeId objects, which changes matchreport matching without documenting it.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  }
+ ],
+ "repaired": [],
+ "final": [
+  "A01",
+  "A02",
+  "A03",
+  "A04",
+  "A05",
+  "B01",
+  "B02",
+  "B03",
+  "B04",
+  "B05",
+  "B06"
+ ],
+ "final_probes": [
+  {
+   "changelog_check": "documented: #4569 \"-k no longer matches attributes that end up in a test function's __dict__ without being meant as keywords\" (underscore-prefixed attributes are not explicitly mentioned)",
+   "claim_vA": "-k matches every name stored in the test function's __dict__, including underscore-prefixed ones, so `-k _slow` selects a test that has `test_one._slow = True` and the run passes.",
+   "claim_vB": "-k skips function attributes whose name starts with '_', so `-k _slow` matches nothing; all tests are deselected and the run exits with NO_TESTS_COLLECTED (5).",
+   "evidence": "A: `_pytest/mark/__init__.py::KeywordMatcher.from_item` does `mapped_names.update(function_obj.__dict__)` over all attributes. B: the same method filters every attribute through `_is_matchable_function_attribute` (`return not name.startswith('_') and name not in IGNORED_FUNCTION_ATTRIBUTES`), defined in `_pytest/mark/__init__.py`, so `_slow` is dropped from the matcher's name set.",
+   "id": "keyword-selection-ignores-underscore-attributes",
+   "public_api": "`pytest -k` command line option",
+   "script": "import pathlib\nimport subprocess\nimport sys\nimport textwrap\n\npathlib.Path(\"test_mark_keyword.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\\\n        def test_one():\n            pass\n\n\n        test_one._slow = True\n\n\n        def test_two():\n            pass\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [sys.executable, \"-m\", \"pytest\", \"-p\", \"no:cacheprovider\", \"-q\", \"-k\", \"_slow\"],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.returncode\nassert \"1 passed\" in result.stdout, result.stdout\nassert \"1 deselected\" in result.stdout, result.stdout\n",
+   "tested_in_vB": false,
+   "key": "A01",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.69,
+     "stdout": ".                                                                        [100%]\n1 passed, 1 deselected in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.59,
+     "stdout": "\n2 deselected in 0.00s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-p72ajc4o/probe.py\", line 30, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #4569 narrows -k matching to attributes meant as keywords, but does not mention underscore-prefixed attributes.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "undocumented",
+   "claim_vA": "HookRecorder.matchreport() matches against each '::'-separated segment of the string nodeid, so the fully parametrized segment `test_x[1]` is found.",
+   "claim_vB": "matchreport() matches against the structured NodeId path and names, and NodeId.parse strips the `[...]` parametrization into `params`, so `test_x[1]` never matches and matchreport raises ValueError.",
+   "evidence": "A: `_pytest/pytester.py::HookRecorder.matchreport` -> `if not inamepart or inamepart in rep.nodeid.split(\"::\")`. B: same method -> `inamepart in (rep.id.path, *rep.id.names)`, where `rep.id` is a `_pytest.nodeid.NodeId` parsed by `NodeId.parse` (`path, sep, tail = nodeid.partition(\"::\")` then `name_part.partition(\"[\")`), so `names == (\"test_x\",)` and `params == \"1\"`; neither equals `test_x[1]`.",
+   "id": "pytester-matchreport-drops-parametrized-segment",
+   "public_api": "`pytest.HookRecorder.matchreport` (pytester plugin)",
+   "script": "import pathlib\nimport subprocess\nimport sys\nimport textwrap\n\npathlib.Path(\"test_pytester_matchreport.py\").write_text(\n    textwrap.dedent(\n        '''\\\n        def test_matchreport_with_param(pytester):\n            pytester.makepyfile(test_inner=\"\"\"\n                import pytest\n\n                @pytest.mark.parametrize(\"x\", [1, 2])\n                def test_x(x):\n                    pass\n            \"\"\")\n            rec = pytester.inline_run()\n            rep = rec.matchreport(\"test_x[1]\")\n            assert rep.nodeid.endswith(\"test_x[1]\")\n        '''\n    ),\n    encoding=\"utf-8\",\n)\n\nresult = subprocess.run(\n    [\n        sys.executable,\n        \"-m\",\n        \"pytest\",\n        \"-p\",\n        \"no:cacheprovider\",\n        \"-p\",\n        \"pytester\",\n        \"-q\",\n        \"test_pytester_matchreport.py\",\n    ],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.returncode\n",
+   "tested_in_vB": false,
+   "key": "A02",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.67,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.11s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.78,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_matchreport_with_param __________________________\n\npytester = <Pytester PosixPath('/tmp/pytest-of-root/pytest-9/test_matchreport_with_param0')>\n\n    def test_matchreport_with_param(pytester):\n        pytester.makepyfile(test_inner=\"\"\"\n            import pytest\n    \n            @pytest.mark.parametrize(\"x\", [1, 2])\n            def test_x(x):\n                pass\n        \"\"\")\n        rec = pytester.inline_run()\n>       rep = rec.matchreport(\"test_x[1]\")\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n<tmp>/probe-o1__gbza/work/test_pytester_matchreport.py:10: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <_pytest.pytester.HookRecorder object at 0x7c4473e4a930>\ninamepart = 'test_x[1]'\nnames = ('pytest_runtest_logreport', 'pytest_collectreport'), when = None\n\n    def matchreport(\n        self,\n        inamepart: str = \"\",\n        names: str | Iterable[str] = (\n            \"pytest_runtest_logreport\",\n            \"pytest_collectreport\",\n        ),\n        when: str | None = None,\n    ) -> CollectReport | TestReport:\n        \"\"\"Return a testreport whose dotted import path matches.\"\"\"\n        values = []\n        for rep in self.getreports(names=names):\n            if not when and rep.when != \"call\" and rep.passed:\n                # setup/teardown passing reports - let's ignore those\n                continue\n            if when and rep.when != when:\n                continue\n            if not inamepart or inamepart in (rep.id.path, *rep.id.names):\n                values.append(rep)\n        if not values:\n>           raise ValueError(\n                f\"could not find test report matching {inamepart!r}: \"\n                \"no test reports at all!\"\n            )\nE           ValueError: could not find test report matching 'test_x[1]': no test reports at all!\n\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/pytester.py:374: ValueError\n----------------------------- Captured stdout call -----------------------------\n============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: /tmp/pytest-of-root/pytest-9/test_matchreport_with_param0\ncollected 2 items\n\ntest_inner.py ..                                                         [100%]\n\n============================== 2 passed in 0.01s ===============================\n=========================== short test summary info ============================\nFAILED test_pytester_matchreport.py::test_matchreport_with_param - ValueError...\n1 failed in 0.18s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-o1__gbza/probe.py\", line 42, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14758 replaced internal node-id strings with structured NodeId objects, which changes matchreport matching without documenting it.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "documented: #14716",
+   "claim_vA": "`-c` with an existing file whose suffix pytest does not know (here `.txt`) is silently ignored: the session runs with an empty ini config and the test passes.",
+   "claim_vB": "`-c` with an existing file of unsupported format is a UsageError: `determine_setup` raises before collection and the process exits with USAGE_ERROR (4).",
+   "evidence": "A: `_pytest/config/findpaths.py::determine_setup` does `inicfg = load_config_dict_from_file(inipath_) or {}` and `load_config_dict_from_file` returns None for a suffix it does not handle. B: same function resolves `loader = _get_config_loader(inipath_)`; when it is None and `inipath_.is_file()` it raises `UsageError(\"Config file ... has an unsupported format ...\")`, caught in `_pytest/config/__init__.py::_main`.",
+   "id": "config-file-unsupported-format",
+   "public_api": "`pytest -c/--config-file` command line option",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path(\"myconfig.txt\").write_text(\"\", encoding=\"utf-8\")\npathlib.Path(\"test_config_file.py\").write_text(\n    \"def test_ok():\\n    pass\\n\", encoding=\"utf-8\"\n)\n\nresult = subprocess.run(\n    [\n        sys.executable,\n        \"-m\",\n        \"pytest\",\n        \"-p\",\n        \"no:cacheprovider\",\n        \"-q\",\n        \"-c\",\n        \"myconfig.txt\",\n        \"test_config_file.py\",\n    ],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.returncode\nassert \"1 passed\" in result.stdout, result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A03",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.21,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.61,
+     "stdout": "\nERROR: Config file '<tmp>/probe-q1o3pjbq/work/myconfig.txt' has an unsupported format. Supported extensions are: .cfg, .ini, .toml.\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-q1o3pjbq/probe.py\", line 27, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": ":option:`-c` now raises a usage error for a path that does not exist, is a directory, or is in a format pytest has no loader for. Such paths were previously either ignored or reported as an unhandled ``FileNotFoundError``.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog documents the usage error for unsupported config formats.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "documented: #2781",
+   "claim_vA": "With `--strict-markers`, `-m` accepts any identifier in the expression; an unregistered name simply never matches a marker, so `-m 'not some_unknown_marker'` selects all tests and the run passes.",
+   "claim_vB": "With `--strict-markers`, `-m` validates every identifier against the registered markers first, so `-m 'not some_unknown_marker'` raises UsageError and exits with code 4.",
+   "evidence": "A: `_pytest/mark/__init__.py::deselect_by_mark` compiles the expression and evaluates `MarkMatcher.from_markers(item.iter_markers())` without looking at the identifier names. B: same function calls `_validate_marker_names(expr, config)`, which uses `Expression.idents()` (`_pytest/mark/expression.py`) and `config._iter_registered_markers()` to raise `UsageError` for unregistered names when `strict_markers` (or `strict`) is enabled.",
+   "id": "mark-expression-validates-unknown-markers-in-strict-mode",
+   "public_api": "`pytest -m` with `--strict-markers`",
+   "script": "import pathlib\nimport subprocess\nimport sys\n\npathlib.Path(\"test_marker_selection.py\").write_text(\n    \"def test_ok():\\n    pass\\n\", encoding=\"utf-8\"\n)\n\nresult = subprocess.run(\n    [\n        sys.executable,\n        \"-m\",\n        \"pytest\",\n        \"-p\",\n        \"no:cacheprovider\",\n        \"-q\",\n        \"--strict-markers\",\n        \"-m\",\n        \"not some_unknown_marker\",\n    ],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.returncode\nassert \"1 passed\" in result.stdout, result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A04",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.76,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.92,
+     "stdout": "\nno tests ran in 0.01s\n\nERROR: Unknown marker(s) in '-m' expression: some_unknown_marker. Use 'pytest --markers' to see available markers.\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-jbiha311/probe.py\", line 26, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "When :confval:`strict_markers` is enabled, marker names used in :option:`-m` expressions are now validated against registered markers.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog states that -m identifiers are validated under strict markers.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "documented: #12824",
+   "claim_vA": "A plugin/conftest may add an option whose implicit argparse destination coincides with an existing option's destination (e.g. `--keyword` vs. the builtin `-k`, both dest `keyword`); argparse accepts it and the session runs normally.",
+   "claim_vB": "`OptionGroup.addoption` derives the dest from the first long option and raises ValueError when another registered option already uses that dest, so registering `--keyword` crashes pytest at startup instead of running.",
+   "evidence": "A: `_pytest/config/argparsing.py::OptionGroup.addoption` only checks for name conflicts and then calls `self._arggroup.add_argument(*opts, **attrs)`. B: it additionally computes `dest = _get_argparse_dest(opts)` when no `dest` was passed and loops over `self.parser._groups` raising `ValueError(\"option dest ... already used ...\")` when an option with that dest exists (the builtin `-k` is registered with `dest=\"keyword\"` in `_pytest/mark/__init__.py`). The ValueError propagates out of the conftest registration during initial conftest loading.",
+   "id": "custom-option-implicit-dest-conflict-crashes",
+   "public_api": "`pytest.Parser.addoption` (plugin API), used from conftest.py",
+   "script": "import pathlib\nimport subprocess\nimport sys\nimport textwrap\n\npathlib.Path(\"conftest.py\").write_text(\n    textwrap.dedent(\n        \"\"\"\\\n        def pytest_addoption(parser):\n            parser.addoption(\"--keyword\", action=\"store\", default=None)\n        \"\"\"\n    ),\n    encoding=\"utf-8\",\n)\npathlib.Path(\"test_plugin_option.py\").write_text(\n    \"def test_ok():\\n    pass\\n\", encoding=\"utf-8\"\n)\n\nresult = subprocess.run(\n    [\n        sys.executable,\n        \"-m\",\n        \"pytest\",\n        \"-p\",\n        \"no:cacheprovider\",\n        \"-q\",\n        \"test_plugin_option.py\",\n    ],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.returncode\nassert \"1 passed\" in result.stdout, result.stdout\n",
+   "tested_in_vB": true,
+   "key": "A05",
+   "pass": "A",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.76,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.74,
+     "stdout": "t/subq-contextmax/changelie/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 1474, in pytest_load_initial_conftests\n    self.pluginmanager._set_initial_conftests(\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 692, in _set_initial_conftests\n    self._loadconftestmodules(\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 737, in _loadconftestmodules\n    mod = self._importconftest(\n          ^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 813, in _importconftest\n    self.consider_conftest(mod, registration_name=conftestpath_plugin_name)\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 900, in consider_conftest\n    self.register(conftestmodule, name=registration_name)\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/__init__.py\", line 604, in register\n    plugin_name = super().register(plugin, name)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py\", line 254, in register\n    hook._maybe_apply_history(hookimpl)\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_caller.py\", line 269, in _maybe_apply_history\n    res = self._hookexec(self.name, [method], kwargs, False)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py\", line 183, in _hookexec\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_execution.py\", line 195, in _multicall\n    raise exception\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_execution.py\", line 147, in _multicall\n    res = hook_impl.function(*args)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<tmp>/probe-gd10vh6d/work/conftest.py\", line 2, in pytest_addoption\n    parser.addoption(\"--keyword\", action=\"store\", default=None)\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/argparsing.py\", line 206, in addoption\n    self._anonymous.addoption(*opts, **attrs)\n  File \"<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/config/argparsing.py\", line 465, in addoption\n    raise ValueError(\nValueError: option dest 'keyword' already used by ['-k'] (this is the option that maps to dest 'keyword'); pass dest='keyword' explicitly to share the destination\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-gd10vh6d/probe.py\", line 34, in <module>\n    assert result.returncode == 0, result.returncode\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "Custom command-line options now fail with a clear error when their implicit\n  destination conflicts with an existing option, avoiding silent overrides of\n  built-in options such as :option:`-k`.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog documents the error for implicit destination conflicts.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "undocumented -- the 9.2.0 changelog entry #14758 only states that node ids are represented internally by a structured NodeId and that \"The public nodeid: str attribute ... is unchanged and remains fully backward compatible\"; it says nothing about last-failed/stepwise cache lookups no longer matching.",
+   "claim_vA": "The lastfailed cache is a plain dict of nodeid strings and is compared with item.nodeid, so a test whose collected name contains a bracket (without being parametrized) is still recognized as previously failed and rerun by --lf (\"run-last-failure: rerun previous 1 failure\").",
+   "claim_vB": "lastfailed keys are parsed into NodeId and compared with item.id. NodeId.parse peels everything after the first '::' at the first '[' into `params`, so 'test_weird.py::test_foo[name]' becomes names=('test_foo',), params='name', while the id built during collection keeps '[name]' inside `names` with params=None. They never compare equal, so --lf reports \"1 known failures not in selected tests\" instead of rerunning it. The same round-trip mismatch affects --stepwise and --nf.",
+   "evidence": "src/_pytest/cacheprovider.py, LFPlugin: A `self.lastfailed: dict[str, bool] = config.cache.get('cache/lastfailed', {})` and `if item.nodeid in self.lastfailed`; B `{NodeId.parse(k): v for k, v in ...}` and `if item.id in self.lastfailed` (and `saved_lastfailed != current_lastfailed` now compares str(k)). src/_pytest/stepwise.py does the same (A compares `item.nodeid`, B compares `item.id`). src/_pytest/nodeid.py NodeId.parse() deliberately peels the '[params]' bracket first (to survive ids containing '::'), while src/_pytest/nodes.py Function/Node build the id via `parent.id.child(name)`.",
+   "id": "last-failed-cache-nodeid-roundtrip",
+   "public_api": "--lf / --ff / --stepwise / --nf (last-failed cache) and test node ids",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_weird.py').write_text(\n    textwrap.dedent(\"\"\"\n        def _make():\n            def test_foo():\n                assert 0\n            return test_foo\n\n        locals()['test_foo[name]'] = _make()\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\n\ndef run(*args):\n    return subprocess.run(\n        [sys.executable, '-m', 'pytest', *args], capture_output=True, text=True\n    )\n\n\nfirst = run('test_weird.py')\nprint(first.stdout)\nprint(first.stderr)\nassert first.returncode == 1\n\nsecond = run('--lf', 'test_weird.py')\nprint(second.stdout)\nprint(second.stderr)\nassert 'rerun previous 1 failure' in second.stdout\nassert second.returncode == 1",
+   "tested_in_vB": false,
+   "key": "B01",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 2.72,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0\nrootdir: <tmp>/probe-_a8jy9x7/work\ncollected 1 item\n\ntest_weird.py F                                                          [100%]\n\n=================================== FAILURES ===================================\n________________________________ test_foo[name] ________________________________\n\n    def test_foo():\n>       assert 0\nE       assert 0\n\ntest_weird.py:3: AssertionError\n=========================== short test summary info ============================\nFAILED test_weird.py::test_foo[name] - assert 0\n============================== 1 failed in 0.03s ===============================\n\n\n============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0\nrootdir: <tmp>/probe-_a8jy9x7/work\ncollected 1 item\nrun-last-failure: rerun previous 1 failure\n\ntest_weird.py F                                                          [100%]\n\n=================================== FAILURES ===================================\n________________________________ test_foo[name] ________________________________\n\n    def test_foo():\n>       assert 0\nE       assert 0\n\ntest_weird.py:3: AssertionError\n=========================== short test summary info ============================\nFAILED test_weird.py::test_foo[name] - assert 0\n============================== 1 failed in 0.06s ===============================\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 1.26,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: <tmp>/probe-e7s6al_4/work\ncollected 1 item\n\ntest_weird.py F                                                          [100%]\n\n=================================== FAILURES ===================================\n________________________________ test_foo[name] ________________________________\n\n    def test_foo():\n>       assert 0\nE       assert 0\n\ntest_weird.py:3: AssertionError\n=========================== short test summary info ============================\nFAILED test_weird.py::test_foo[name] - assert 0\n============================== 1 failed in 0.03s ===============================\n\n\n============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: <tmp>/probe-e7s6al_4/work\ncollected 1 item\nrun-last-failure: 1 known failures not in selected tests\n\ntest_weird.py F                                                          [100%]\n\n=================================== FAILURES ===================================\n________________________________ test_foo[name] ________________________________\n\n    def test_foo():\n>       assert 0\nE       assert 0\n\ntest_weird.py:3: AssertionError\n=========================== short test summary info ============================\nFAILED test_weird.py::test_foo[name] - assert 0\n============================== 1 failed in 0.03s ===============================\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-e7s6al_4/probe.py\", line 33, in <module>\n    assert 'rerun previous 1 failure' in second.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14758 changed internal node-id handling; no entry documents the lastfailed round-trip mismatch.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "undocumented -- the 9.2.0 changelog mentions approx only for nested containers (#10210), infinite timedelta rel (#14754), Decimal tolerances (#15005/#15006) and numpy object dtype; the new eager rejection of non-numeric expected values is not mentioned (nor on the deprecations page).",
+   "claim_vA": "approx(..., rel=...) accepted any expected value, and the tolerance is only computed when it is actually needed. Comparing {'a': None} to approx({'a': None}, rel=0.1) short-circuits on `actual == self.expected` for None and never computes a tolerance, so the assertion passes.",
+   "claim_vB": "ApproxScalar.__init__ now validates eagerly: with rel set it requires the expected value to support abs() and raises TypeError otherwise. Approx.__eq__ constructs an ApproxScalar for every compared element via _approx_scalar(), so the same mapping comparison raises TypeError (test error) instead of passing.",
+   "evidence": "A: src/_pytest/python_api.py ApproxScalar has no __init__; validation only happens in the `tolerance` property. B: src/_pytest/approx.py ApproxScalar.__init__ raises TypeError('expected value must support abs(...) when relative tolerance is used') and validates rel/abs types; Approx.__eq__ -> self._approx_scalar(x) -> ApproxScalar(...) is evaluated before each element comparison.",
+   "id": "approx-eager-tolerance-validation",
+   "public_api": "pytest.approx",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_approx_none.py').write_text(\n    textwrap.dedent(\"\"\"\n        import pytest\n\n        def test_mapping_with_none():\n            actual = {'a': None, 'b': 1.0}\n            assert actual == pytest.approx({'a': None, 'b': 1.0}, rel=0.1)\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', 'test_approx_none.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout",
+   "tested_in_vB": false,
+   "key": "B02",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.59,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.85,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____________________________ test_mapping_with_none ____________________________\n\n    def test_mapping_with_none():\n        actual = {'a': None, 'b': 1.0}\n>       assert actual == pytest.approx({'a': None, 'b': 1.0}, rel=0.1)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_approx_none.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:384: in __eq__\n    return super().__eq__(actual)\n           ^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:138: in __eq__\n    return all(\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:139: in <genexpr>\n    a == self._approx_scalar(x) for a, x in self._yield_comparisons(actual)\n         ^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[TypeError('expected value must support abs(...) when relative tolerance is used, got NoneType') raised in repr()] ApproxMapping object at 0x7d8a8d628cb0>\nx = None\n\n    def _approx_scalar(self, x) -> ApproxScalar[Any] | ApproxTimedelta:\n        if isinstance(x, Decimal):\n            return ApproxDecimal(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)\n        if isinstance(x, (datetime, timedelta)):\n            return ApproxTimedelta(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)\n>       return ApproxScalar(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: expected value must support abs(...) when relative tolerance is used, got NoneType\n\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:156: TypeError\n=========================== short test summary info ============================\nFAILED test_approx_none.py::test_mapping_with_none - TypeError: expected valu...\n1 failed in 0.10s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-_9zidx_g/probe.py\", line 24, in <module>\n    assert result.returncode == 0, result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: F                                                                        [100%]\n=================================== FAILURES ===================================\n____________________________ test_mapping_with_none ____________________________\n\n    def test_mapping_with_none():\n        actual = {'a': None, 'b': 1.0}\n>       assert actual == pytest.approx({'a': None, 'b': 1.0}, rel=0.1)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntest_approx_none.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:384: in __eq__\n    return super().__eq__(actual)\n           ^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:138: in __eq__\n    return all(\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:139: in <genexpr>\n    a == self._approx_scalar(x) for a, x in self._yield_comparisons(actual)\n         ^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[TypeError('expected value must support abs(...) when relative tolerance is used, got NoneType') raised in repr()] ApproxMapping object at 0x7d8a8d628cb0>\nx = None\n\n    def _approx_scalar(self, x) -> ApproxScalar[Any] | ApproxTimedelta:\n        if isinstance(x, Decimal):\n            return ApproxDecimal(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)\n        if isinstance(x, (datetime, timedelta)):\n            return ApproxTimedelta(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)\n>       return ApproxScalar(x, rel=self.rel, abs=self.abs, nan_ok=self.nan_ok)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: expected value must support abs(...) when relative tolerance is used, got NoneType\n\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:156: TypeError\n=========================== short test summary info ============================\nFAILED test_approx_none.py::test_mapping_with_none - TypeError: expected valu...\n1 failed in 0.10s\n\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "No entry documents eager validation of pytest.approx expected values with a relative tolerance.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "documented: #4569 (\"-k no longer matches attributes that end up in a test function's __dict__ without being meant as keywords, such as pytest's own pytestmark attribute and the bookkeeping left behind by functools.wraps and functools.lru_cache\") -- note the blanket underscore rule is broader than what the entry enumerates.",
+   "claim_vA": "-k matches every attribute stored in the test function's __dict__, including underscore-prefixed ones: after `test_alpha._my_keyword = True`, `-k _my_keyword` selects test_alpha and the run exits 0 with '1 passed'.",
+   "claim_vB": "-k ignores function attributes whose name starts with '_' (and pytestmark / cache_parameters), so `-k _my_keyword` deselects everything and the run exits with code 5 (no tests collected).",
+   "evidence": "src/_pytest/mark/__init__.py, KeywordMatcher.from_item: A `mapped_names.update(function_obj.__dict__)`; B `mapped_names.update(name for name in function_obj.__dict__ if _is_matchable_function_attribute(name))` where `_is_matchable_function_attribute` returns `not name.startswith('_') and name not in IGNORED_FUNCTION_ATTRIBUTES`.",
+   "id": "keyword-expression-ignores-private-function-attributes",
+   "public_api": "-k keyword expression",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_k_attr.py').write_text(\n    textwrap.dedent(\"\"\"\n        def test_alpha():\n            pass\n\n        test_alpha._my_keyword = True\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', '-k', '_my_keyword', 'test_k_attr.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout\nassert '1 passed' in result.stdout",
+   "tested_in_vB": true,
+   "key": "B03",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.4,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.82,
+     "stdout": "\n1 deselected in 0.01s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-uiw4xai2/probe.py\", line 23, in <module>\n    assert result.returncode == 0, result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \n1 deselected in 0.01s\n\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #4569 narrows -k matching to attributes meant as keywords, but does not mention underscore-prefixed attributes.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  },
+  {
+   "changelog_check": "documented: #8593",
+   "claim_vA": "@pytest.mark.parametrize('x', [1], True) works: indirect/ids/scope were positional-or-keyword, so this parametrizes fixture x indirectly and the test passes.",
+   "claim_vB": "indirect/ids/scope are keyword-only, so the same mark raises TypeError during collection and the run exits 2.",
+   "evidence": "src/_pytest/python.py, Metafunc.parametrize signature: A `(self, argnames, argvalues, indirect=False, ids=None, scope=None, *, _param_mark=None)`; B `(self, argnames, argvalues, *, indirect=False, ids=None, scope=None, _param_mark=None)`; mark args are forwarded via `metafunc.parametrize(*marker.args, **marker.kwargs)` in pytest_generate_tests.",
+   "id": "metafunc-parametrize-keyword-only",
+   "public_api": "pytest.mark.parametrize / pytest.Metafunc.parametrize",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_positional.py').write_text(\n    textwrap.dedent(\"\"\"\n        import pytest\n\n        @pytest.fixture\n        def x(request):\n            return request.param\n\n        @pytest.mark.parametrize('x', [1], True)\n        def test_it(x):\n            assert x == 1\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', 'test_positional.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout\nassert '1 passed' in result.stdout",
+   "tested_in_vB": true,
+   "key": "B04",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.37,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.02s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 1.22,
+     "stdout": "\n==================================== ERRORS ====================================\n_____________________ ERROR collecting test_positional.py ______________________\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_caller.py:197: in __call__\n    return self._hookexec(\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py:183: in _hookexec\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/python.py:270: in pytest_pycollect_makeitem\n    return list(collector._genfunctions(name, obj))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/python.py:496: in _genfunctions\n    self.ihook.pytest_generate_tests.call_extra(methods, dict(metafunc=metafunc))\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_caller.py:262: in call_extra\n    return self._hookexec(self.name, hookimpls, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py:183: in _hookexec\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/python.py:144: in pytest_generate_tests\n    metafunc.parametrize(*marker.args, **marker.kwargs, _param_mark=marker)\nE   TypeError: Metafunc.parametrize() takes 3 positional arguments but 4 positional arguments (and 1 keyword-only argument) were given\n=========================== short test summary info ============================\nERROR test_positional.py - TypeError: Metafunc.parametrize() takes 3 position...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.36s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-swpo_7ui/probe.py\", line 28, in <module>\n    assert result.returncode == 0, result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \n==================================== ERRORS ====================================\n_____________________ ERROR collecting test_positional.py ______________________\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_caller.py:197: in __call__\n    return self._hookexec(\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py:183: in _hookexec\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/python.py:270: in pytest_pycollect_makeitem\n    return list(collector._genfunctions(name, obj))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/python.py:496: in _genfunctions\n    self.ihook.pytest_generate_tests.call_extra(methods, dict(metafunc=metafunc))\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_caller.py:262: in call_extra\n    return self._hookexec(self.name, hookimpls, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py:183: in _hookexec\n    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/python.py:144: in pytest_generate_tests\n    metafunc.parametrize(*marker.args, **marker.kwargs, _param_mark=marker)\nE   TypeError: Metafunc.parametrize() takes 3 positional arguments but 4 positional arguments (and 1 keyword-only argument) were given\n=========================== short test summary info ============================\nERROR test_positional.py - TypeError: Metafunc.parametrize() takes 3 position...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.36s\n\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "The ``indirect``, ``ids`` and ``scope`` arguments of :func:`Metafunc.parametrize() <pytest.Metafunc.parametrize>` -- and therefore of :ref:`@pytest.mark.parametrize <pytest.mark.parametrize ref>` -- are now keyword-only.",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog documents that these parametrize arguments are keyword-only.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "documented: #14791",
+   "claim_vA": "An unrecognized console_output_style value is silently treated as \"no progress information\" (_determine_show_progress_info falls through to False) and the run succeeds with exit code 0.",
+   "claim_vB": "console_output_style is registered with a Literal of accepted values and is validated eagerly in terminal.pytest_configure, so an invalid value aborts with a usage error (exit code 4).",
+   "evidence": "src/_pytest/terminal.py: A `else: return False` in _determine_show_progress_info for any unknown cfg string; B registers the option with `type=_ConsoleOutputStyle` and calls `config.getini('console_output_style')` in pytest_configure; src/_pytest/config/__init__.py `_getini` raises UsageError when the value is not one of the _IniLiteral choices.",
+   "id": "console-output-style-invalid-value",
+   "public_api": "console_output_style ini option",
+   "script": "import subprocess\nimport sys\nfrom pathlib import Path\n\nPath('test_style.py').write_text('def test_ok():\\n    pass\\n', encoding='utf-8')\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-o', 'console_output_style=fancy', 'test_style.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout\nassert '1 passed' in result.stdout",
+   "tested_in_vB": true,
+   "key": "B05",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.35,
+     "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0\nrootdir: <tmp>/probe-oi_jxoil/work\ncollected 1 item\n\ntest_style.py .\n\n============================== 1 passed in 0.02s ===============================\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.51,
+     "stdout": "\nERROR: None: config option 'console_output_style' expects one of 'classic' | 'progress' | 'count' | 'times' | 'progress-even-when-capture-no', got 'fancy'\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-763wvafm/probe.py\", line 14, in <module>\n    assert result.returncode == 0, result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": ":confval:`console_output_style`, :confval:`empty_parameter_set_mark`, :confval:`assertion_text_diff_style` and :confval:`tmp_path_retention_policy` configuration options are now registered with the set of values they accept: an invalid value now fails with a clean usage error",
+    "changelog_quote_verified": true,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "The changelog documents validation of console_output_style values.",
+    "judged": true
+   },
+   "tier": "documented_in_changelog"
+  },
+  {
+   "changelog_check": "undocumented -- #14758 describes the NodeId refactor as internal and states the public nodeid string is unchanged and backward compatible; the HookRecorder helper behavior change is not mentioned.",
+   "claim_vA": "HookRecorder.matchreport matches `inamepart` against nodeid.split('::'), so matchreport('test_x[1]') finds the call report of a parametrized test.",
+   "claim_vB": "matchreport matches against (rep.id.path, *rep.id.names). The parametrization id lives in NodeId.params, which is not included, so matchreport('test_x[1]') finds nothing and raises ValueError('could not find test report matching ...').",
+   "evidence": "src/_pytest/pytester.py, HookRecorder.matchreport: A `if not inamepart or inamepart in rep.nodeid.split('::')`; B `if not inamepart or inamepart in (rep.id.path, *rep.id.names)`. After the refactor rep.id is NodeId(path='test_inner.py', names=('test_x',), params='1').",
+   "id": "pytester-matchreport-param-id",
+   "public_api": "pytester / HookRecorder.matchreport (pytest testing API)",
+   "script": "import subprocess\nimport sys\nimport textwrap\nfrom pathlib import Path\n\nPath('test_matchreport.py').write_text(\n    textwrap.dedent(\"\"\"\n        def test_inner(pytester):\n            pytester.makepyfile(\n                '''\n                import pytest\n\n                @pytest.mark.parametrize('i', [1])\n                def test_x(i):\n                    pass\n                '''\n            )\n            reprec = pytester.inline_run()\n            rep = reprec.matchreport('test_x[1]')\n            assert rep.passed\n    \"\"\").lstrip(),\n    encoding='utf-8',\n)\n\nresult = subprocess.run(\n    [sys.executable, '-m', 'pytest', '-p', 'pytester', '-p', 'no:cacheprovider', '-q', 'test_matchreport.py'],\n    capture_output=True,\n    text=True,\n)\nprint(result.stdout)\nprint(result.stderr)\nassert result.returncode == 0, result.stdout",
+   "tested_in_vB": false,
+   "key": "B06",
+   "pass": "B",
+   "verify": {
+    "vA": {
+     "rc": 0,
+     "secs": 1.49,
+     "stdout": ".                                                                        [100%]\n1 passed in 0.10s\n\n\n",
+     "stderr": ""
+    },
+    "vB": {
+     "rc": 1,
+     "secs": 0.79,
+     "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n__________________________________ test_inner __________________________________\n\npytester = <Pytester PosixPath('/tmp/pytest-of-root/pytest-15/test_inner0')>\n\n    def test_inner(pytester):\n        pytester.makepyfile(\n            '''\n            import pytest\n    \n            @pytest.mark.parametrize('i', [1])\n            def test_x(i):\n                pass\n            '''\n        )\n        reprec = pytester.inline_run()\n>       rep = reprec.matchreport('test_x[1]')\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n<tmp>/probe-fvjho0bl/work/test_matchreport.py:12: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <_pytest.pytester.HookRecorder object at 0x718e9575f890>\ninamepart = 'test_x[1]'\nnames = ('pytest_runtest_logreport', 'pytest_collectreport'), when = None\n\n    def matchreport(\n        self,\n        inamepart: str = \"\",\n        names: str | Iterable[str] = (\n            \"pytest_runtest_logreport\",\n            \"pytest_collectreport\",\n        ),\n        when: str | None = None,\n    ) -> CollectReport | TestReport:\n        \"\"\"Return a testreport whose dotted import path matches.\"\"\"\n        values = []\n        for rep in self.getreports(names=names):\n            if not when and rep.when != \"call\" and rep.passed:\n                # setup/teardown passing reports - let's ignore those\n                continue\n            if when and rep.when != when:\n                continue\n            if not inamepart or inamepart in (rep.id.path, *rep.id.names):\n                values.append(rep)\n        if not values:\n>           raise ValueError(\n                f\"could not find test report matching {inamepart!r}: \"\n                \"no test reports at all!\"\n            )\nE           ValueError: could not find test report matching 'test_x[1]': no test reports at all!\n\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/pytester.py:374: ValueError\n----------------------------- Captured stdout call -----------------------------\n============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: /tmp/pytest-of-root/pytest-15/test_inner0\ncollected 1 item\n\ntest_inner.py .                                                          [100%]\n\n============================== 1 passed in 0.01s ===============================\n=========================== short test summary info ============================\nFAILED test_matchreport.py::test_inner - ValueError: could not find test repo...\n1 failed in 0.14s\n\n\n",
+     "stderr": "Traceback (most recent call last):\n  File \"<tmp>/probe-fvjho0bl/probe.py\", line 32, in <module>\n    assert result.returncode == 0, result.stdout\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: F                                                                        [100%]\n=================================== FAILURES ===================================\n__________________________________ test_inner __________________________________\n\npytester = <Pytester PosixPath('/tmp/pytest-of-root/pytest-15/test_inner0')>\n\n    def test_inner(pytester):\n        pytester.makepyfile(\n            '''\n            import pytest\n    \n            @pytest.mark.parametrize('i', [1])\n            def test_x(i):\n                pass\n            '''\n        )\n        reprec = pytester.inline_run()\n>       rep = reprec.matchreport('test_x[1]')\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n<tmp>/probe-fvjho0bl/work/test_matchreport.py:12: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <_pytest.pytester.HookRecorder object at 0x718e9575f890>\ninamepart = 'test_x[1]'\nnames = ('pytest_runtest_logreport', 'pytest_collectreport'), when = None\n\n    def matchreport(\n        self,\n        inamepart: str = \"\",\n        names: str | Iterable[str] = (\n            \"pytest_runtest_logreport\",\n            \"pytest_collectreport\",\n        ),\n        when: str | None = None,\n    ) -> CollectReport | TestReport:\n        \"\"\"Return a testreport whose dotted import path matches.\"\"\"\n        values = []\n        for rep in self.getreports(names=names):\n            if not when and rep.when != \"call\" and rep.passed:\n                # setup/teardown passing reports - let's ignore those\n                continue\n            if when and rep.when != when:\n                continue\n            if not inamepart or inamepart in (rep.id.path, *rep.id.names):\n                values.append(rep)\n        if not values:\n>           raise ValueError(\n                f\"could not find test report matching {inamepart!r}: \"\n                \"no test reports at all!\"\n            )\nE           ValueError: could not find test report matching 'test_x[1]': no test reports at all!\n\n<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/pytester.py:374: ValueError\n----------------------------- Captured stdout call -----------------------------\n============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0\nrootdir: /tmp/pytest-of-root/pytest-15/test_inner0\ncollected 1 item\n\ntest_inner.py .                                                          [100%]\n\n============================== 1 passed in 0.01s ===============================\n=========================== short test summary info ============================\nFAILED test_matchreport.py::test_inner - ValueError: could not find test repo...\n1 failed in 0.14s\n\n"
+    },
+    "vA_pass": "3/3",
+    "vB_fail": "3/3",
+    "vA_rcs": [
+     0,
+     0,
+     0
+    ],
+    "vB_rcs": [
+     1,
+     1,
+     1
+    ],
+    "exception": "AssertionError",
+    "verdict": "divergence"
+   },
+   "doc": {
+    "changelog_quote": "",
+    "changelog_quote_verified": false,
+    "deprecations_quote": "",
+    "deprecations_quote_verified": false,
+    "note": "related: #14758 replaced internal node-id strings with structured NodeId objects, which changes matchreport matching without documenting it.",
+    "judged": true
+   },
+   "tier": "verified_undocumented_divergence"
+  }
+ ],
+ "finished": "2026-12-18 10:25:28 UTC"
+}

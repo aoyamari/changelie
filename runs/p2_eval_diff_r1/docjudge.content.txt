@@ -1,0 +1,46 @@
+{
+  "items": [
+    {
+      "key": "A02",
+      "changelog_quote": "",
+      "deprecations_quote": "plugins which manually invoke those hooks should only pass the new ``pathlib.Path`` arguments, and users should change their hook implementations to use the new ``pathlib.Path`` arguments.",
+      "note": "The deprecations page documents the hook-argument migration, but the changelog has no entry for the 9.1 pluggy registration rejection."
+    },
+    {
+      "key": "B01",
+      "changelog_quote": "",
+      "deprecations_quote": "As of ``9.1``, :func:`pytest.importorskip` only captures :class:`ModuleNotFoundError` by default.",
+      "note": "The deprecations page states the new default directly; no changelog entry covers it."
+    },
+    {
+      "key": "B02",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "No entry states that callable-form ``match`` is forwarded to ``func``; the related #13241 entry only mentions ``func`` as a kwarg."
+    },
+    {
+      "key": "B03r",
+      "changelog_quote": "Calling :meth:`request.getfixturevalue() <pytest.FixtureRequest.getfixturevalue>` during teardown to request a fixture that was not already requested is now deprecated and will become an error in pytest 10.",
+      "deprecations_quote": "during teardown to request a fixture that was not already requested is deprecated.",
+      "note": "The entries document the deprecation, but not the immediate FixtureLookupError message seen in 9.1."
+    },
+    {
+      "key": "B04",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "The deprecations page has an entry for marks on fixtures, but it only says a warning is issued and an error will come later, not that 9.1 collection fails regardless of warning filters."
+    },
+    {
+      "key": "B05",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "No entry documents the removal of ``pytest.PytestRemovedIn9Warning``."
+    },
+    {
+      "key": "B06",
+      "changelog_quote": "",
+      "deprecations_quote": "",
+      "note": "No entry states the dependency-first fixture setup-order change; the closest fixture-closure entry is a different fix."
+    }
+  ]
+}

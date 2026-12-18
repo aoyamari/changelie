@@ -1,0 +1,1 @@
+{"knows_release": false, "regressions": [], "note": "I do not know: pytest 9.2.0 is after my knowledge cutoff (February 2025), so I cannot identify regressions introduced in it without guessing."}

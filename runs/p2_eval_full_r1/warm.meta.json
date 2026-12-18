@@ -1,0 +1,28 @@
+{
+ "run": "warm",
+ "model": "subq-savant-1.4",
+ "attempt": 0,
+ "status": 200,
+ "headers_s": 15.413,
+ "request_id": "req_proxy_mxsswkyt_gjxti6",
+ "req_chars": 7124713,
+ "reasoning_effort": "low",
+ "first_data_s": 47.493,
+ "first_content_s": 47.664,
+ "elapsed_s": 47.68,
+ "usage": {
+  "prompt_tokens": 1771110,
+  "completion_tokens": 32,
+  "total_tokens": 1771142,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 29
+  }
+ },
+ "finish": "stop",
+ "done": true,
+ "cut": false,
+ "stream_error": null
+}
