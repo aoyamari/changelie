@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import html
 import math
+import re
 import json
 import shutil
 import subprocess
@@ -101,7 +102,7 @@ h1{font-size:64px;font-weight:800;line-height:1.12;letter-spacing:-.5px}
 .term .bar{height:44px;background:#151c33;display:flex;align-items:center;padding-left:18px;gap:10px}
 .term .bar i{width:14px;height:14px;border-radius:50%;display:inline-block}
 .term .bar span{font:22px 'JetBrains Mono';color:#8b95b5;margin-left:14px}
-.term pre{font:25px/1.42 'JetBrains Mono';padding:16px 26px;white-space:pre-wrap;color:#d7deef}
+.term pre{font:500 26px/1.4 'JetBrains Mono';padding:16px 26px;white-space:pre-wrap;color:#d7deef}
 .g{color:#7ee28f}.r{color:#ff8f88}.y{color:#ffd970}.c{color:#7fb7ff}.m{color:#9aa6c4}
 .badge{margin-top:18px;padding:14px 26px;border-radius:14px;font-size:29px;line-height:1.3}
 .bars .b{display:flex;align-items:center;margin:16px 0;font-size:34px}
@@ -202,19 +203,22 @@ def scene_bench():
     rows = [("griffe (API diff)", 0, "#6b7699"), ("zero-context ×3", 0, "#6b7699"),
             ("diff-only · run 1", RECALL["p2_eval_diff_r1"], "#c98b3a"), ("diff-only · run 2", RECALL["p2_eval_diff_r2"], "#c98b3a"),
             ("full context · run 1", RECALL["p2_eval_full_r1"], "#3fb950"), ("full context · run 2", RECALL["p2_eval_full_r2"], "#3fb950")]
-    def bars(n):
+    def bars(show):
         out = "<div class='bars'>"
         for i, (name, v, col) in enumerate(rows):
-            vis = "" if i < n else " style='opacity:.12'"
-            w = max(v / 3 * 100, 0.8)
+            shown = i in show
+            vis = ""
+            w = max(v / 3 * 100, 0.8) if shown else 0
             out += (f"<div class='b'{vis}><div class='name'>{name}</div><div class='track'>"
                     f"<div class='fill' style='width:{w}%;background:{col}'></div></div>"
-                    f"<div class='v' style='color:{col if v else '#8b95b5'}'>{v}/3</div></div>")
+                    f"<div class='v' style='color:{col if v else '#8b95b5'}'>{f'{v}/3' if shown else '·'}</div></div>")
         return out + "</div>"
     head = ("<h1 style='font-size:50px'>Causal recall · pytest 9.0.3 → 9.1.0</h1>"
             "<div class='lbl' style='font-size:28px;margin:10px 0 18px'>3 known upstream regressions · "
             "probe must pass at the fix commit and fail at its parent · same model, effort and instructions · n=2</div>")
-    return [page("benchmark", head + bars(2)), page("benchmark", head + bars(4)), page("benchmark", head + bars(6))], [0.0, 0.3, 0.55]
+    # reveal order follows the narration: full-context rows first, then the baselines
+    return ([page("benchmark", head + bars(set())), page("benchmark", head + bars({4, 5})),
+             page("benchmark", head + bars(set(range(6))))], [0.0, 0.18, 0.48])
 
 
 def scene_close():
@@ -279,7 +283,7 @@ async def tts(text: str, out: Path):
 def shot(html_text: str, png: Path):
     h = png.with_suffix(".html")
     h.write_text(html_text, encoding="utf-8")
-    run([CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+    run([CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
          "--window-size=1920,1080", "--virtual-time-budget=2000", f"--screenshot={png}", h.as_uri()],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -289,7 +293,11 @@ def ass_time(t: float) -> str:
     return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
 
 
-def chunks(sentence: str, maxc: int = 46) -> list[str]:
+def chunks(sentence: str, maxc: int = 50) -> list[str]:
+    """Split narration into subtitle lines: at sentence ends first, then by length."""
+    parts = re.split(r"(?<=[.?!:])\s+(?=[A-Z#])", sentence.strip())
+    if len(parts) > 1:
+        return [c for part in parts for c in chunks(part, maxc)]
     out, cur = [], ""
     for w in sentence.split():
         if cur and len(cur) + 1 + len(w) > maxc:
@@ -298,14 +306,16 @@ def chunks(sentence: str, maxc: int = 46) -> list[str]:
             cur = f"{cur} {w}".strip()
     if cur:
         out.append(cur)
-    if len(out) > 1 and len(out[-1]) < 12:  # no orphan words
-        out[-2] += " " + out.pop()
+    if len(out) > 1 and len(out[-1]) < 12 and len(out[-2]) + 1 + len(out[-1]) <= maxc + 6:  # no orphan words: merge the short tail into the previous chunk
+        tail = out.pop()          # (pop first: `out[-2] += out.pop()` would write to the wrong index)
+        out[-1] = f"{out[-1]} {tail}"
+    assert " ".join(out) == " ".join(sentence.split()), (out, sentence)  # every word shown exactly once
     return out
 
 
 def main():
     B.mkdir(parents=True, exist_ok=True)
-    segs, subs, audio_parts, t = [], [], [], 0.0
+    timeline, subs, audio_parts, t = [], [], [], 0.0
     silence = {}
 
     def sil(d):
@@ -338,21 +348,11 @@ def main():
                 audio_parts.append(sil(GAP)); st += GAP
         audio_parts.append(sil(TAIL)); st += TAIL
         scene_d = st - t
-        # visuals: frame i is shown from at[i]*scene_d
-        lst = B / f"{name}.txt"
-        lines = []
+        # visuals: frame i is shown from t + at[i]*scene_d (absolute time, snapped to the frame grid)
         for i, h in enumerate(frames):
             png = B / f"{name}_{i}.png"
             shot(h, png)
-            a = at[i] * scene_d
-            b = at[i + 1] * scene_d if i + 1 < len(frames) else scene_d
-            lines += [f"file '{png}'", f"duration {b - a:.3f}"]
-        lines.append(f"file '{B / f'{name}_{len(frames) - 1}.png'}'")
-        lst.write_text("\n".join(lines) + "\n")
-        seg = B / f"seg_{si}_{name}.mp4"
-        run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-t", f"{scene_d:.3f}",
-             "-vf", f"fps={FPS},format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "18", str(seg)])
-        segs.append(seg)
+            timeline.append((round((t + at[i] * scene_d) * FPS) / FPS, png))
         print(f"{name}: {scene_d:.2f}s ({len(frames)} frames)", flush=True)
         t += scene_d
 
@@ -371,12 +371,20 @@ def main():
     ass.write_text(head + "".join(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},S,,0,0,0,,{c}\n" for a, b, c in subs),
                    encoding="utf-8")
     vl = B / "video.txt"
-    vl.write_text("".join(f"file '{s}'\n" for s in segs))
+    t_end = round(t * FPS) / FPS
+    lines = []
+    for k, (start, png) in enumerate(timeline):
+        end = timeline[k + 1][0] if k + 1 < len(timeline) else t_end
+        lines += [f"file '{png}'", f"duration {end - start:.6f}"]
+    lines.append(f"file '{timeline[-1][1]}'")
+    vl.write_text("\n".join(lines) + "\n")
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(vl), "-i", str(narr),
-         "-vf", f"ass={ass},fade=t=in:st=0:d=0.4,fade=t=out:st={t - 0.6:.3f}:d=0.6",
-         "-af", f"afade=t=out:st={t - 0.4:.3f}:d=0.4",
-         "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-r", str(FPS),
-         "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", "-shortest", str(OUT)])
+         "-vf", (f"scale=1920:1080:flags=lanczos,fps={FPS},ass={ass},"
+                 f"fade=t=in:st=0:d=0.4,fade=t=out:st={t_end - 0.6:.3f}:d=0.6,format=yuv420p"),
+         "-af", f"afade=t=out:st={t_end - 0.4:.3f}:d=0.4",
+         "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-tune", "stillimage", "-r", str(FPS),
+         "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart",
+         "-t", f"{t_end:.3f}", str(OUT)])
     (B / "subs.json").write_text(json.dumps(subs, indent=1))
     print(f"total {t:.2f}s -> {OUT}")
 

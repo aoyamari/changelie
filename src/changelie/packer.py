@@ -18,9 +18,9 @@ from pathlib import Path
 
 import requests
 
-ROOT = Path(__file__).resolve().parents[3]  # ~/subq-contextmax
-CACHE = ROOT / ".cache-sdist"
-PACKS = Path(__file__).resolve().parents[2] / "packs"
+PROJECT = Path(__file__).resolve().parents[2]
+CACHE = PROJECT / ".cache-sdist"   # downloaded sdists (gitignored), always inside the checkout
+PACKS = PROJECT / "packs"
 from changelie.config import PACKAGES, find_leaks, leak_patterns
 
 

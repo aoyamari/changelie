@@ -58,7 +58,7 @@ A: src/_pytest/config/__init__.py Config.parse calls determine_setup (which appl
 
 ```
 [9.0.3] exit=0
-======================= test session starts ==============================
+============================= test session starts ==============================
 platform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0
 rootdir: <tmp>/probe-234hjg0u/work
 configfile: pytest.ini
@@ -170,7 +170,9 @@ sdk/tests/sdk/test_outer.py .                                            [100%]
 ```
 ```
 [9.1.0] exit=1
-RRORS ====================================
+00%]
+
+==================================== ERRORS ====================================
 _________________________ ERROR at setup of test_outer _________________________
 file <tmp>/probe-tax1ql6_/work/tests/sdk/test_outer.py, line 1
   def test_outer(inner_fix):
@@ -184,7 +186,7 @@ ERROR sdk/tests/sdk/test_outer.py::test_outer
 =============================== 1 error in 0.04s ===============================
 
 
-th_factory, tmpdir, tmpdir_factory\n>       use 'pytest --fixtures [testpath]' for help on them.\n\n<tmp>/probe-tax1ql6_/work/tests/sdk/test_outer.py:1\n=========================== short test summary info ============================\nERROR sdk/tests/sdk/test_outer.py::test_outer\n=============================== 1 error in 0.04s ===============================\n", stderr='')
+ests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory\n>       use 'pytest --fixtures [testpath]' for help on them.\n\n<tmp>/probe-tax1ql6_/work/tests/sdk/test_outer.py:1\n=========================== short test summary info ============================\nERROR sdk/tests/sdk/test_outer.py::test_outer\n=============================== 1 error in 0.04s ===============================\n", stderr='')
 ```
 </details>
 
@@ -216,7 +218,9 @@ pkg/sub/test_it.py .                                                     [100%]
 ```
 ```
 [9.1.0] exit=1
-======================== ERRORS ====================================
+[100%]
+
+==================================== ERRORS ====================================
 __________________________ ERROR at setup of test_it ___________________________
 file <tmp>/probe-bpnqigpn/work/pkg/sub/test_it.py, line 1
   def test_it(root_fixture):
@@ -230,7 +234,7 @@ ERROR pkg/sub/test_it.py::test_it
 =============================== 1 error in 0.01s ===============================
 
 
- tmp_path, tmp_path_factory, tmpdir, tmpdir_factory\n>       use 'pytest --fixtures [testpath]' for help on them.\n\n<tmp>/probe-bpnqigpn/work/pkg/sub/test_it.py:1\n=========================== short test summary info ============================\nERROR pkg/sub/test_it.py::test_it\n=============================== 1 error in 0.01s ===============================\n", stderr='')
+te, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory\n>       use 'pytest --fixtures [testpath]' for help on them.\n\n<tmp>/probe-bpnqigpn/work/pkg/sub/test_it.py:1\n=========================== short test summary info ============================\nERROR pkg/sub/test_it.py::test_it\n=============================== 1 error in 0.01s ===============================\n", stderr='')
 ```
 </details>
 
@@ -255,7 +259,8 @@ A: src/_pytest/hookspec.py pytest_report_header(start_path, startdir) with warn_
 ```
 ```
 [9.1.0] exit=1
-ftestmodule, name=registration_name)
+2/site-packages/_pytest/config/__init__.py", line 870, in consider_conftest
+    self.register(conftestmodule, name=registration_name)
   File "<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/config/__init__.py", line 571, in register
     plugin_name = super().register(plugin, name)
                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -267,7 +272,7 @@ pluggy._manager.PluginValidationError: Plugin '<tmp>/probe-08v4igkc/work/conftes
 hookimpl definition: pytest_report_header(config, startdir)
 Argument(s) {'startdir'} are declared in the hookimpl but can not be found in the hookspec
 
-/site-packages/pluggy/_manager.py", line 448, in _verify_hook\n    raise PluginValidationError(\npluggy._manager.PluginValidationError: Plugin \'<tmp>/probe-08v4igkc/work/conftest.py\' for hook \'pytest_report_header\'\nhookimpl definition: pytest_report_header(config, startdir)\nArgument(s) {\'startdir\'} are declared in the hookimpl but can not be found in the hookspec\n')
+v-9.1.0/lib/python3.12/site-packages/pluggy/_manager.py", line 448, in _verify_hook\n    raise PluginValidationError(\npluggy._manager.PluginValidationError: Plugin \'<tmp>/probe-08v4igkc/work/conftest.py\' for hook \'pytest_report_header\'\nhookimpl definition: pytest_report_header(config, startdir)\nArgument(s) {\'startdir\'} are declared in the hookimpl but can not be found in the hookspec\n')
 ```
 </details>
 
@@ -287,7 +292,7 @@ A src/_pytest/outcomes.py importorskip(): `if exc_type is None: exc_type = Impor
 
 ```
 [9.0.3] exit=0
-[100%]
+s                                                                        [100%]
 =============================== warnings summary ===============================
 test_importorskip.py::test_uses_importorskip
   <tmp>/probe-4c8x6w4v/work/test_importorskip.py:5: PytestDeprecationWarning: 
@@ -461,6 +466,6 @@ AttributeError: module 'pytest' has no attribute 'PytestRemovedIn9Warning'. Did 
 
 
 
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/config/__init__.py", line 2218, in _resolve_warning_category\n    cat = getattr(m, klass)\n          ^^^^^^^^^^^^^^^^^\nAttributeError: module \'pytest\' has no attribute \'PytestRemovedIn9Warning\'. Did you mean: \'PytestRemovedIn10Warning\'?\n\n\n')
+tegory_)\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/config/__init__.py", line 2218, in _resolve_warning_category\n    cat = getattr(m, klass)\n          ^^^^^^^^^^^^^^^^^\nAttributeError: module \'pytest\' has no attribute \'PytestRemovedIn9Warning\'. Did you mean: \'PytestRemovedIn10Warning\'?\n\n\n')
 ```
 </details>

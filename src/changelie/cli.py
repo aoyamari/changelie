@@ -80,7 +80,9 @@ def replay(name: str, key: str) -> None:
         raise SystemExit(f"no probe {key!r} in {name} (have: {', '.join(sorted(probes))})")
     pr = probes[key]
     print(f"probe {key}: {pr['id']}\n  api: {pr['public_api']}")
-    v = verify(pr["script"], res["va"], res["vb"], (res.get("griffe") or {}).get("symbols", []))
+    from changelie.config import PACKAGES
+    v = verify(pr["script"], res["va"], res["vb"], (res.get("griffe") or {}).get("symbols", []),
+               imp=PACKAGES[res["pkg"]]["import_name"])
     for side, ver, rcs in (("vA", res["va"], v["vA_rcs"]), ("vB", res["vb"], v["vB_rcs"])):
         print(f"  [{ver}] exit codes {rcs}")
         for ln in _tail(v[side]):

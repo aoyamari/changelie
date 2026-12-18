@@ -178,7 +178,8 @@ STDERR:
 ```
 ```
 [9.1.0] exit=1
-_______________________ ERROR collecting test_marks.py ________________________
+==== ERRORS ====================================
+________________________ ERROR collecting test_marks.py ________________________
 test_marks.py:4: in <module>
     @pytest.mark.usefixtures("tmp_path")
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -430,7 +431,7 @@ A: src/_pytest/mark/structures.py store_mark warns MARKED_FIXTURE, and src/_pyte
 ```
 ```
 [9.1.0] exit=1
-=======================
+============================= ERRORS ====================================
 _________________________ ERROR collecting test_it.py __________________________
 test_it.py:4: in <module>
     @pytest.fixture
@@ -569,7 +570,8 @@ A: src/_pytest/fixtures.py call_fixture_func warns PytestRemovedIn9Warning when 
 
 ```
 [9.0.3] exit=0
-9.0.3/lib/python3.12/site-packages/_pytest/fixtures.py:1188: PytestRemovedIn9Warning: 'test_it' requested an async fixture 'fix', with no plugin or hook that handled it. This is usually an error, as pytest does not natively support it. This will turn into an error in pytest 9.
+_it
+  <repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/fixtures.py:1188: PytestRemovedIn9Warning: 'test_it' requested an async fixture 'fix', with no plugin or hook that handled it. This is usually an error, as pytest does not natively support it. This will turn into an error in pytest 9.
   See: https://docs.pytest.org/en/stable/deprecations.html#sync-test-depending-on-async-fixture
     warnings.warn(
 

@@ -8,11 +8,22 @@ from __future__ import annotations
 
 import functools
 import re
+from typing import TypedDict
 
 import requests
 
-# Package layout inside the official sdist. Only pytest is wired up so far.
-PACKAGES = {
+class PackageSpec(TypedDict):
+    """Where things live inside a package's official sdist (pure-Python packages)."""
+    subdirs: tuple[str, ...]      # source + test directories packed into Msg1/Msg2
+    skip_parts: set[str]          # path components to drop
+    changelog: str                # changelog file, relative to the sdist root
+    changelog_head: str           # regex (re.M) matching one release heading; group 1 = version
+    deprecations: str | None      # optional deprecations page
+    import_name: str              # top-level module probes may import
+
+
+# Package layouts. Only pytest is wired up and evaluated so far.
+PACKAGES: dict[str, PackageSpec] = {
     "pytest": {
         "subdirs": ("src", "testing"),
         "skip_parts": {"__pycache__", "pytest.egg-info"},

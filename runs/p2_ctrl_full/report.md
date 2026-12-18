@@ -63,7 +63,7 @@ conftest.py files are not plugins and cannot be disabled via -p.
 
 
 
-result
+ result.returncode == 0, result
            ^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: CompletedProcess(args=['<repo>/.venvs/venv-9.0.3/bin/python', '-m', 'pytest', '-p', 'no:cacheprovider', '-p', 'no:conftest.py', '-q'], returncode=4, stdout='', stderr='ERROR: Blocking conftest files using -p is not supported: -p no:conftest.py\nconftest.py files are not plugins and cannot be disabled via -p.\n\n\n')
 ```
@@ -90,7 +90,8 @@ Version A tmpdir.py getbasetemp(): rootdir.mkdir(mode=0o700, exist_ok=True); the
 ```
 ```
 [9.0.3] exit=1
-ow_symlinks = (
+if uid is not None:
+                stat_follow_symlinks = (
                     False if os.stat in os.supports_follow_symlinks else True
                 )
                 rootdir_stat = rootdir.stat(follow_symlinks=stat_follow_symlinks)
@@ -107,7 +108,7 @@ FAILED test_tmp.py::test_tmp - OSError: The temporary directory /root/.hermes...
 1 failed in 0.04s
 
 
-/probe-8opujzdl/work/temproot/pytest-of-root is a symbolic link. Fix this and try again.\n\n<repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/tmpdir.py:188: OSError\n=========================== short test summary info ============================\nFAILED test_tmp.py::test_tmp - OSError: The temporary directory /root/.hermes...\n1 failed in 0.04s\n', stderr='')
+temporary directory <tmp>/probe-8opujzdl/work/temproot/pytest-of-root is a symbolic link. Fix this and try again.\n\n<repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/tmpdir.py:188: OSError\n=========================== short test summary info ============================\nFAILED test_tmp.py::test_tmp - OSError: The temporary directory /root/.hermes...\n1 failed in 0.04s\n', stderr='')
 ```
 </details>
 
@@ -132,7 +133,8 @@ src/_pytest/tmpdir.py TempPathFactory.getbasetemp: A calls rootdir.stat() and os
 ```
 ```
 [9.0.3] exit=1
-ow_symlinks = (
+if uid is not None:
+                stat_follow_symlinks = (
                     False if os.stat in os.supports_follow_symlinks else True
                 )
                 rootdir_stat = rootdir.stat(follow_symlinks=stat_follow_symlinks)
@@ -173,7 +175,8 @@ src/_pytest/unittest.py TestCaseFunction.addSubTest: A has `msg = test._message 
 
 ```
 [9.0.2] exit=0
-.2, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.2/bin/python
+===
+platform linux -- Python 3.12.3, pytest-9.0.2, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.2/bin/python
 rootdir: <tmp>/probe-m1uvt1pm/work
 collecting ... collected 1 item
 
@@ -197,7 +200,8 @@ SUBFAILED(<subtest>) test_subtest_msg.py::T::test_it - AssertionError: assert...
 ```
 ```
 [9.0.3] exit=1
--9.0.3, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.3/bin/python
+=======
+platform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.3/bin/python
 rootdir: <tmp>/probe-x4b8u65u/work
 collecting ... collected 1 item
 
@@ -314,7 +318,9 @@ src/_pytest/_code/code.py FormattedExcinfo.repr_excinfo: for BaseExceptionGroup 
 
 ```
 [9.0.2] exit=0
-RNALERROR>            ^^^^^^^^^^^^^^^^
+ne 456, in _repr_failure_py
+INTERNALERROR>     return excinfo.getrepr(
+INTERNALERROR>            ^^^^^^^^^^^^^^^^
 INTERNALERROR>   File "<repo>/.venvs/venv-9.0.2/lib/python3.12/site-packages/_pytest/_code/code.py", line 765, in getrepr
 INTERNALERROR>     return fmt.repr_excinfo(self)
 INTERNALERROR>            ^^^^^^^^^^^^^^^^^^^^^^
@@ -330,7 +336,7 @@ INTERNALERROR> IndexError: list index out of range
 ```
 ```
 [9.0.3] exit=1
-starts ==============================
+========= test session starts ==============================
 platform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.7.0
 rootdir: <tmp>/probe-ylg1xd_f/work
 collected 1 item
@@ -373,7 +379,7 @@ src/_pytest/unittest.py TestCaseFunction.addSubTest: A never calls str() on a no
 
 ```
 [9.0.2] exit=0
-gy-1.7.0 -- <repo>/.venvs/venv-9.0.2/bin/python
+form linux -- Python 3.12.3, pytest-9.0.2, pluggy-1.7.0 -- <repo>/.venvs/venv-9.0.2/bin/python
 rootdir: <tmp>/probe-f7665gwv/work
 collecting ... collected 1 item
 
@@ -397,7 +403,8 @@ SUBFAILED(<subtest>) test_subtest_boom.py::T::test_it - AssertionError: asser...
 ```
 ```
 [9.0.3] exit=1
-self.gen.throw(value)
+lib.py:158: in __exit__
+    self.gen.throw(value)
 /usr/lib/python3.12/contextlib.py:158: in __exit__
     self.gen.throw(value)
 <repo>/.venvs/venv-9.0.3/lib/python3.12/site-packages/_pytest/unittest.py:434: in addSubTest

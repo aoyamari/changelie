@@ -53,6 +53,8 @@ def render(name: str) -> str:
          f"- leak guard patterns: {len(r.get('leak_patterns', []))}", ""]
     if r["mode"] == "griffe":
         return "\n".join(L)
+    if r.get("warnings"):
+        L += ["## ⚠ Warnings", ""] + [f"- **{w['where']}**: {w['msg']}" for w in r["warnings"]] + [""]
     L += ["## Requests", "", "| request | input | cached | output | reasoning | first content s | total s | cut |",
           "|---|---:|---:|---:|---:|---:|---:|---|"]
     for q in r.get("requests", []):

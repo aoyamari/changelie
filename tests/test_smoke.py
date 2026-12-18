@@ -14,6 +14,7 @@ from changelie.pipeline import parse_probes, quote_ok
 @pytest.mark.parametrize("src", [
     "import pytest\nassert pytest.approx(1.0) == 1.0\n",
     "import os, json, subprocess, sys\nfrom pytest import approx\n",
+    "import pytest\ngetattr(pytest, 'approx')\nimport importlib\nimportlib.import_module('json')\n",
 ])
 def test_ast_allows_public_pytest_and_stdlib(src):
     assert verifier.ast_check(src) == []
@@ -29,6 +30,9 @@ def test_ast_allows_public_pytest_and_stdlib(src):
     ("from . import x\n", "from  import"),
     ("exec('import _pytest')\n", "string mentions importing _pytest"),
     ("def f(:\n", "syntax error"),
+    ("m = __import__('_pytest.nodes')\n", "dynamic access"),
+    ("import importlib\nimportlib.import_module('requests')\n", "dynamic access"),
+    ("import pytest\ngetattr(pytest, '_version')\n", "dynamic access"),
 ])
 def test_ast_rejects(src, needle):
     viol = verifier.ast_check(src)
@@ -92,6 +96,7 @@ def test_probe_isolation():
            "for d in masked:\n"
            "    assert os.listdir(d) == [], d\n")
     src = f"verifier_unshare = {verifier.UNSHARE}\nmasked = {verifier.MASK_DIRS if verifier.MASK else []!r}\n" + src
+    src += f"for f in {verifier.MASK_FILES if verifier.MASK else []!r}:\n    assert open(f).read() == '', f\n"
     r = verifier.run_probe(src, "9.2.0")
     assert r["rc"] == 0, r
 
@@ -117,3 +122,14 @@ def test_replay_tail_picks_error_and_summary():
     assert _tail(r) == ["TypeError: bad thing", "1 failed in 0.1s"]
     assert _tail({"stdout": "run-last-failure: rerun previous 1 failure\n1 failed in 0.03s", "stderr": ""}) == \
         ["run-last-failure: rerun previous 1 failure"]
+
+
+def test_ast_policy_follows_package_import_name():
+    assert verifier.ast_check("import attrs\nattrs.define\n", imp="attrs") == []
+    assert verifier.ast_check("import pytest\n", imp="attrs")  # other third-party packages stay blocked
+    assert verifier.ast_check("from attrs import _make\n", imp="attrs")
+
+
+def test_package_spec_shape():
+    from changelie.config import PACKAGES, PackageSpec
+    assert set(PACKAGES["pytest"]) == set(PackageSpec.__annotations__)

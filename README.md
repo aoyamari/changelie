@@ -27,7 +27,12 @@ probe B02: approx-eager-tolerance-validation
 
 ## What it does
 
-Given a package and two releases, changelie returns behavior changes that are
+> **Scope today: one package.** changelie ships with a single package adapter, **pytest**
+> (`config.PACKAGES`). It is not an out-of-the-box tool for arbitrary PyPI packages. Everything below (benchmark, control,
+> live run) is a pytest case study. Adding another pure-Python package is a config entry plus two prompt files (see
+> [Adding a package](#adding-a-package)). No second package has been run or evaluated yet.
+
+Given a supported package and two of its releases, changelie returns behavior changes that are
 
 1. **real**: a model-written probe passes 3/3 under release A and fails 3/3 under release B, the same way each time;
 2. **not documented**: a separate judge must quote the changelog or deprecations page *verbatim*, and the quote is
@@ -64,7 +69,8 @@ consumers in either version and write a probe that drives exactly that path.
   Eval pair 9.0.3 → 9.1.0: 1,771,775. Control 9.0.2 → 9.0.3: 1,733,933.
 - **3-message prefix caching.** Msg 0–2 are byte-identical across the warm-up request, both passes and the
   repair. Across the 8 full-context pass requests in Phase 2, **99.957%–99.9997%** of input tokens were cache
-  hits. Over all 30 Phase 2 requests, **18,685,696 of 26,122,747** input tokens (71.5%) were served from cache.
+  hits. Over all 30 Phase 2 requests (26 in the six runs, 1 doc-judge smoke test, 3 zero-context), **18,685,696 of
+  26,122,747** input tokens (71.5%) were served from cache.
   Cache hits are not guaranteed: one 1.73M-token repair request got **0** cached tokens.
 - **Engineering around the server.** Streams are cut at 1800 s. Default reasoning effort did not finish
   full-context runs, so changelie uses `reasoning_effort=low`, splits the work into 2 focused passes of ≤ 6 probes,
@@ -79,7 +85,7 @@ Three known upstream regressions in 9.1.0: #14591, #14608, #14683. A target coun
 the probe passes at the upstream fix commit and fails at its parent (venvs built from those commits).
 All model runs: `reasoning_effort=low`, 2 passes, identical pass instructions, ≤ 6 probes per pass.
 
-| | griffe | zero-context | diff-only r1 | diff-only r2 | **full r1** | **full r2** |
+| n = 2 per mode | griffe | zero-context | diff-only r1 | diff-only r2 | **full r1** | **full r2** |
 |---|---|---|---|---|---|---|
 | prompt per pass request (tokens) | — | 219 | 160,504 | 160,504 | 1,771,775 | 1,771,775 |
 | input tokens, pass + repair | — | — | 483,346 | 482,098 | 3,543,556 | 5,315,605 |
@@ -94,14 +100,34 @@ All model runs: `reasoning_effort=low`, 2 passes, identical pass instructions, �
 | recall #14683 | ✗ | ✗ | ✗ | ✗ | ✅ | ✅ |
 | **causal recall** | **0/3** | **0/3** | **0/3** | **0/3** | **1/3** | **2/3** |
 
+**n = 2 runs per mode; no statistical significance is claimed.** Full context caught **1/3 and 2/3**. Diff-only caught
+**0/3 and 0/3**. With temperature fixed at 1 and n = 2, this is a directional difference, not a measured effect size.
+
+**What is *not* held out on this pair (read before trusting the absolute numbers):**
+- *Pass focus overlaps the targets.* The Pass A/B focus text names areas where these regressions live (`indirect`,
+  `--rootdir`, `--pyargs`, conftest loading). So absolute recall on 9.0.3 → 9.1.0 is likely an upper bound. The
+  **identical** prompt text was given to diff-only, which still scored 0/3 twice. The full-vs-diff gap is not
+  explained by the prompt.
+- *The doc judge was calibrated here.* The rule "a side effect whose consequence is not written down does not count as
+  documented" was added after a smoke test on Phase 1 gate probes from this same pair. `prompts/docjudge.txt` was then
+  frozen (last modified 09:41 UTC) before any Phase 2 run started. The judge labels on this pair are therefore not
+  independent. The **control (9.0.2 → 9.0.3, started 10:44 UTC) and live (9.1.1 → 9.2.0, started 10:00 UTC) runs used
+  the frozen judge and are held out from that calibration.**
+- *The live run is held out from both.* No prompt names `approx`, `matchreport`/`pytester`, `--lf`/last-failed, or any
+  9.2.0 issue. The findings fall only under broad category words in the focus text (Pass B: "assertion helpers",
+  "other public helper APIs"; Pass A: "the command line"). Every release newer than 9.2.0 and every eval issue number
+  is blocked by the leak guard.
+
 ¹ diff r1 ran both passes at once without a warm-up request, so pass A was uncached.
 "zero-context": 3 samples of "which regressions did 9.1.0 introduce?" with no source. All 3 answered
 `knows_release: false`.
 
-**Control, 9.0.2 → 9.0.3 (a patch release, full mode):** 7 divergences, all real (3/3 vs 3/3), 4 documented.
-The judge marked 2 unique changes as undocumented. Manual triage: **both are side effects of fixes that *are* in the
-changelog** (the CVE-2025-71176 tmpdir fix, the subTest message fix). So there are 0 genuine undocumented
-regressions, and the judge's "undocumented" label had a 2/2 false-positive rate *as a bug signal* here.
+**Control, 9.0.2 → 9.0.3 (a patch release, full mode, held out):** 7 divergent probes, all real (3/3 vs 3/3), 4 documented
+with verified quotes. The judge flagged **3/3 remaining probes** (`A02r`, `B01`, `B05`; **2/2 unique changes**) as
+undocumented. Manual triage: **all of them are side effects of fixes that *are* in the changelog** (the
+CVE-2025-71176 tmpdir symlink fix, the subTest message fix). They are not new undocumented regressions. As a *bug* signal, the
+judge's "undocumented" label was wrong 3/3 times on this pair. It means "consequence not written down", and a human
+still has to triage it.
 
 Per-run reports: [`runs/<run>/report.md`](runs/). Raw usage: `runs/<run>/results.json`.
 Reproduce the table: `uv run python -m changelie.eval_table p2_eval_full_r1 p2_eval_full_r2 p2_eval_diff_r1 p2_eval_diff_r2 p2_ctrl_full p2_live_full`.
@@ -164,7 +190,7 @@ Nothing has been filed upstream from this project.
 Requires Linux, Python 3.12, [uv](https://docs.astral.sh/uv/), and a SubQ API key for `full` / `diff-only`.
 
 ```bash
-git clone <this repo> && cd changelie
+git clone https://github.com/aoyamari/changelie.git && cd changelie
 uv sync
 export SUBQ_API_KEY=...            # read from the environment only; never written to disk by changelie
 
@@ -182,6 +208,28 @@ appear in any prompt (`config.leak_patterns`). Tests: `uv run pytest -q tests` (
 
 The replays above work on a fresh clone only after `.venvs/` is built. Run `changelie run ... --mode griffe` once
 for the pair.
+
+### Adding a package
+
+A package is one `PackageSpec` entry in `src/changelie/config.py`, plus optional per-package prompt files. Example
+for a pure-Python package that ships its tests and changelog in the sdist:
+
+```python
+# src/changelie/config.py
+PACKAGES["attrs"] = PackageSpec(
+    subdirs=("src", "tests"),                    # packed into Msg1 / Msg2
+    skip_parts={"__pycache__"},
+    changelog="CHANGELOG.md",
+    changelog_head=r"^## \[(\S+)\]",            # one release heading, group 1 = version
+    deprecations=None,
+    import_name="attrs",                         # probes may import only this + stdlib (public names)
+)
+```
+
+Then add `prompts/instructions.attrs.txt` and `prompts/pass_{A,B}.attrs.txt`. The default `instructions.txt` and
+`pass_{A,B}.txt` are written for pytest: they tell probes to run pytest in a subprocess and name pytest areas.
+`uv run changelie run attrs <vA> <vB> --mode griffe` is a cheap first check that the sdists unpack and the venvs build.
+This example has **not** been run. Treat it as the shape of the work, not a tested integration.
 
 ### Repository layout
 
@@ -201,10 +249,10 @@ tests/           offline smoke tests (AST guard, quote check, CLI, probe isolati
 
 1. **Pass focus overlaps the eval targets.** Pass A/B name areas such as `indirect`, `--rootdir`, `--pyargs` and
    conftest. The same text is used for diff-only, control and live, so the mode comparison is fair. Absolute recall on
-   9.0.3 → 9.1.0 is probably optimistic.
+   9.0.3 → 9.1.0 is probably optimistic (diff-only got the same text and scored 0/3 twice; the live run is held out).
 2. **The doc-judge prompt was calibrated on eval data.** The rule "a side effect whose consequence is not written does
-   not count as documented" was added after a smoke test on gate probes. Control and live ran after the prompt was
-   frozen.
+   not count as documented" was added after a smoke test on gate probes. The prompt was frozen before every Phase 2 run.
+   Control and live are held out from the calibration; eval-pair judge labels are not.
 3. **n = 2 per mode, high variance.** Full r1 got 1/3 and r2 got 2/3, and temperature is fixed at 1. #14608 was caught
    in 0 of 6 full/diff runs, Phase 1 gate included.
 4. **"Undocumented" ≠ bug.** In the control, 100% of judge-undocumented labels were side effects of documented fixes.
@@ -214,7 +262,7 @@ tests/           offline smoke tests (AST guard, quote check, CLI, probe isolati
    merged by hand ([`eval/manual_triage_9.0.3_9.1.0.json`](eval/manual_triage_9.0.3_9.1.0.json)).
 6. **Thin server margins.** Streams are cut at 1800 s, and the slowest pass took 1,329 s. Only ~2 full-context requests
    ran concurrently. Cache hits are not guaranteed.
-7. **Scope.** Only pytest's sdist layout is wired up (`config.PACKAGES`). Probes may use stdlib + public `pytest` only,
+7. **Scope.** Only pytest is wired up and evaluated (`config.PACKAGES`); see the scope note at the top. Probes may use stdlib + public `pytest` only,
    run as subprocesses on Python 3.12 / Linux. Changes that need third-party plugins, another OS, or network
    cannot be shown.
 8. **Isolation, not a sandbox.** Probes run without network, with a scrubbed env, in a temp dir, and with

@@ -27,3 +27,4 @@ packs/
 demo/.build/
 eval/ground_truth/upstream/
 eval/ground_truth/wt-*/
+.cache-sdist/

@@ -126,7 +126,9 @@ src/pkg/test_it.py .                                                     [100%]
 ```
 ```
 [9.1.0] exit=1
-================================ ERRORS ====================================
+[100%]
+
+==================================== ERRORS ====================================
 __________________________ ERROR at setup of test_it ___________________________
 file <tmp>/probe-ne4nncpa/work/src/pkg/test_it.py, line 2
   def test_it(root_fix):
@@ -254,7 +256,9 @@ outcomes.py::importorskip: vA sets exc_type = ImportError when not given (and wa
 
 ```
 [9.0.3] exit=0
-mportorskip.py s                                                   [100%]
+llected 1 item
+
+test_importorskip.py s                                                   [100%]
 
 =============================== warnings summary ===============================
 test_importorskip.py::test_it

@@ -25,7 +25,8 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parents[2]
 VENVS = PROJECT / ".venvs"
 TIMEOUT = 60
-ALLOWED_TOP = set(sys.stdlib_module_names) | {"pytest"}
+STDLIB = set(sys.stdlib_module_names)
+ALLOWED_TOP = STDLIB | {"pytest"}  # default package; ast_check(imp=...) generalises it
 GRIFFE_CATCHABLE = ("ImportError", "ModuleNotFoundError", "AttributeError")
 
 
@@ -40,19 +41,28 @@ def _unshare_ok() -> bool:
 
 UNSHARE = _unshare_ok()
 
-# Credential dirs hidden from probes (inside the probe's own mount namespace only).
-MASK_DIRS = [str(Path.home() / d) for d in (".config", ".ssh", ".aws", ".gnupg", ".docker", ".claude", ".kube")
-             if (Path.home() / d).is_dir()]
-# Mount each path given before "--" as an empty tmpfs, then exec the command after it.
+# Credential locations hidden from probes (inside the probe's own mount namespace only):
+# directories get an empty tmpfs, files get /dev/null bind-mounted over them.
+_H = Path.home()
+MASK_DIRS = [str(_H / d) for d in (".config", ".ssh", ".aws", ".gnupg", ".docker", ".claude", ".kube", ".azure")
+             if (_H / d).is_dir()]
+MASK_FILES = [str(_H / f) for f in (".netrc", ".git-credentials", ".pypirc", ".npmrc", ".bash_history")
+              if (_H / f).is_file()]
+# Mount each path given before "--" (dirs) / "++" (files), then exec the command after the last marker.
 # Paths are passed as positional arguments, never interpolated into the shell text.
-_MASK_SH = 'while [ "$1" != "--" ]; do mount -t tmpfs none "$1" || exit 97; shift; done; shift; exec "$@"'
+_MASK_SH = ('while [ "$1" != "--" ]; do mount -t tmpfs none "$1" || exit 97; shift; done; shift; '
+            'while [ "$1" != "++" ]; do mount --bind /dev/null "$1" || exit 97; shift; done; shift; exec "$@"')
+
+
+def _mask_args() -> list[str]:
+    return ["sh", "-c", _MASK_SH, "sh", *MASK_DIRS, "--", *MASK_FILES, "++"]
 
 
 def _mask_ok() -> bool:
-    if not UNSHARE or not MASK_DIRS:
+    if not UNSHARE or not (MASK_DIRS or MASK_FILES):
         return False
     try:
-        r = subprocess.run(["unshare", "-rnm", "sh", "-c", _MASK_SH, "sh", *MASK_DIRS, "--", "true"],
+        r = subprocess.run(["unshare", "-rnm", *_mask_args(), "true"],
                            capture_output=True, timeout=10)
         return r.returncode == 0
     except Exception:
@@ -64,37 +74,61 @@ MASK = _mask_ok()
 
 def sandbox_cmd(cmd: list[str]) -> list[str]:
     if MASK:
-        return ["unshare", "-rnm", "sh", "-c", _MASK_SH, "sh", *MASK_DIRS, "--", *cmd]
+        return ["unshare", "-rnm", *_mask_args(), *cmd]
     if UNSHARE:
         return ["unshare", "-rn", *cmd]
     return cmd
 
 
-def ast_check(src: str) -> list[str]:
-    """Return a list of policy violations (empty = OK)."""
+def _dynamic_private(call: ast.Call, imp: str = "pytest") -> bool:
+    """__import__("_pkg..."), importlib.import_module("x"), getattr(pkg, "_x") with a literal name.
+
+    Best-effort only: names built at runtime are not caught (the AST rule is a quality policy, not a sandbox)."""
+    f = call.func
+    name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else ""
+    lit = [a.value for a in call.args if isinstance(a, ast.Constant) and isinstance(a.value, str)]
+    if name in ("__import__", "import_module") and lit:
+        top = lit[0].split(".")[0]
+        return top not in STDLIB | {imp} or lit[0].startswith(imp + ".")
+    if name in ("getattr", "setattr", "delattr") and len(call.args) >= 2:
+        obj, attr = call.args[0], call.args[1]
+        return (isinstance(attr, ast.Constant) and isinstance(attr.value, str) and attr.value.startswith("_")
+                and not attr.value.startswith("__") and isinstance(obj, ast.Name) and obj.id == imp)
+    return False
+
+
+def ast_check(src: str, imp: str = "pytest") -> list[str]:
+    """Policy for probes: stdlib + the public top-level API of the package under test (`imp`) only.
+
+    Returns a list of violations (empty = OK). Private modules (`_pytest`), submodules (`pytest.python`) and
+    private attributes (`pytest._x`) are rejected so probes exercise documented, public behaviour."""
     try:
         tree = ast.parse(src)
     except SyntaxError as e:
         return [f"syntax error: {e}"]
+    allowed = STDLIB | {imp}
     bad = []
     for n in ast.walk(tree):
         if isinstance(n, ast.Import):
             for a in n.names:
                 top = a.name.split(".")[0]
-                if top not in ALLOWED_TOP or top == "_pytest" or (top == "pytest" and "." in a.name):
+                if top not in allowed or (top == imp and "." in a.name):
                     bad.append(f"import {a.name}")
         elif isinstance(n, ast.ImportFrom):
             mod = n.module or ""
             top = mod.split(".")[0]
-            if n.level or top not in ALLOWED_TOP or (top == "pytest" and mod != "pytest"):
+            if n.level or top not in allowed or (top == imp and mod != imp):
                 bad.append(f"from {mod} import ...")
-            elif top == "pytest":
-                bad += [f"from pytest import {a.name}" for a in n.names if a.name.startswith("_")]
-        elif isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == "pytest":
+            elif top == imp:
+                bad += [f"from {imp} import {a.name}" for a in n.names if a.name.startswith("_")]
+        elif isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == imp:
             if n.attr.startswith("_") and not n.attr.startswith("__"):
-                bad.append(f"pytest.{n.attr}")
-        elif isinstance(n, ast.Constant) and isinstance(n.value, str) and "_pytest" in n.value and "import" in n.value:
-            bad.append("string mentions importing _pytest")
+                bad.append(f"{imp}.{n.attr}")
+        elif isinstance(n, ast.Call) and _dynamic_private(n, imp):
+            bad.append(f"dynamic access to a private/non-allowed name: {ast.unparse(n)[:80]}")
+        elif (isinstance(n, ast.Constant) and isinstance(n.value, str) and f"_{imp}" in n.value
+              and "import" in n.value):
+            bad.append(f"string mentions importing _{imp}")
     return bad
 
 
@@ -139,13 +173,13 @@ def _fail_kind(r: dict) -> str | None:
 
 
 def verify(src: str, va: str, vb: str, griffe_syms: list[str] | tuple = (), n: int = 3,
-           allowed_top: str = "pytest") -> dict:
+           imp: str = "pytest") -> dict:
     """Hardened check: n runs per version. A divergence must pass n/n under vA and fail n/n under vB.
 
     verdicts: rejected_ast | invalid | same_behavior | flaky | divergence | griffe_catchable |
               api_break_not_in_griffe
     """
-    viol = ast_check(src)
+    viol = ast_check(src, imp)
     if viol:
         return {"verdict": "rejected_ast", "violations": viol, "reason": "; ".join(viol)}
     ra = [run_probe(src, va) for _ in range(n)]

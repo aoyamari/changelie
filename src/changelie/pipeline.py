@@ -73,8 +73,14 @@ OUT_LINE = ("\nOutput JSON only, matching: {\"probes\": [{\"id\", \"public_api\"
 
 def pass_instruction(pkg: str, pss: str, maxp: int) -> str:
     cfg = PACKAGES[pkg]
-    base = (PROMPTS / "instructions.txt").read_text().format(pkg=pkg, maxp=maxp, imp=cfg["import_name"])
-    return base + "\n" + (PROMPTS / f"pass_{pss}.txt").read_text() + OUT_LINE
+    inst = PROMPTS / f"instructions.{pkg}.txt"  # per-package rules; instructions.txt is the pytest one
+    if not inst.exists():
+        inst = PROMPTS / "instructions.txt"
+    base = inst.read_text().format(pkg=pkg, maxp=maxp, imp=cfg["import_name"])
+    focus = PROMPTS / f"pass_{pss}.{pkg}.txt"  # per-package focus text; pass_X.txt is the pytest one
+    if not focus.exists():
+        focus = PROMPTS / f"pass_{pss}.txt"
+    return base + "\n" + focus.read_text() + OUT_LINE
 
 
 def leak_guard(msgs: list[dict], pats: list[str]) -> None:
@@ -127,6 +133,12 @@ class Run:
         self.res: dict = {"name": name, "pkg": pkg, "va": va, "vb": vb, "mode": mode, "max_per_pass": maxp,
                           "effort": effort(), "unshare": UNSHARE, "started": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())}
 
+    def warn(self, where: str, msg: str):
+        """Non-fatal problem that must not look like "no findings": kept in results.json and the report."""
+        self.log(f"WARNING {where}: {msg}")
+        with self.lock:
+            self.res.setdefault("warnings", []).append({"where": where, "msg": msg})
+
     def log(self, *a):
         self._log(f"[{self.name} {time.strftime('%H:%M:%S')}]", *a, flush=True)
 
@@ -176,11 +188,14 @@ class Run:
             time.sleep(delay)
             msgs = self.prefix + [{"role": "user", "content": pass_instruction(self.pkg, pss, self.maxp)}]
             m = self.call(msgs, f"pass_{pss}", schema(self.maxp))
-            try:
-                ps = parse_probes(m["content"]) if not m.get("cut") else []
-            except Exception as e:
-                self.log(f"pass {pss}: parse error {e}")
-                ps = []
+            ps = []
+            if m.get("cut"):
+                self.warn(f"pass_{pss}", "stream cut by the server (after retry): 0 probes from this pass")
+            else:
+                try:
+                    ps = parse_probes(m["content"])
+                except (ValueError, KeyError, TypeError) as e:
+                    self.warn(f"pass_{pss}", f"response is not valid probe JSON ({type(e).__name__}: {e}): 0 probes")
             for i, p in enumerate(ps):
                 p["key"] = f"{pss}{i + 1:02d}"
                 p["pass"] = pss
@@ -208,7 +223,7 @@ class Run:
 
     def verify_list(self, probes):
         def one(p):
-            r = verify(p["script"], self.va, self.vb, self.gsyms)
+            r = verify(p["script"], self.va, self.vb, self.gsyms, imp=PACKAGES[self.pkg]["import_name"])
             p["verify"] = {k: v for k, v in r.items()}
             return p
         with ThreadPoolExecutor(6) as ex:
@@ -241,10 +256,14 @@ class Run:
             txt = (PROMPTS / "repair.txt").read_text().format(
                 pkg=self.pkg, imp=cfg["import_name"], items="\n".join(item(p) for p in chunk)) + OUT_LINE
             m = self.call(self.prefix + [{"role": "user", "content": txt}], f"repair_{ci + 1}", schema(len(chunk)))
-            try:
-                new = parse_probes(m["content"]) if not m.get("cut") else []
-            except Exception:
-                new = []
+            new = []
+            if m.get("cut"):
+                self.warn(f"repair_{ci + 1}", "stream cut by the server: no repaired probes")
+            else:
+                try:
+                    new = parse_probes(m["content"])
+                except (ValueError, KeyError, TypeError) as e:
+                    self.warn(f"repair_{ci + 1}", f"response is not valid probe JSON ({type(e).__name__}: {e})")
             byid = {re.sub(r'\W+', '', q["id"].lower()): q for q in new}
             for j, p in enumerate(chunk):
                 q = byid.get(re.sub(r'\W+', '', p["id"].lower())) or (new[j] if j < len(new) else None)
@@ -281,8 +300,9 @@ class Run:
         m = self.call([sysm, {"role": "user", "content": txt}], "docjudge", rf)
         try:
             items = {x["key"]: x for x in json.loads(m["content"])["items"]}
-        except Exception as e:
-            self.log(f"docjudge parse error {e}")
+        except (ValueError, KeyError, TypeError) as e:
+            self.warn("docjudge", f"response is not valid JSON ({type(e).__name__}: {e}): every divergence falls "
+                                  "back to verified_undocumented_divergence")
             items = {}
         for p in cands:
             j = items.get(p["key"], {})

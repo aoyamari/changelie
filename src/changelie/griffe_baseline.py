@@ -1,5 +1,5 @@
 """Baseline (a): griffe.find_breaking_changes on the public `pytest` API, vA vs vB."""
-import json, sys
+import json
 from pathlib import Path
 import griffe
 
@@ -26,23 +26,3 @@ def breaking(pkg: str, va: str, vb: str) -> list[dict]:
 def symbols(breaks: list[dict]) -> list[str]:
     """Names usable for matching probe failures (last path component of each broken object)."""
     return sorted({b["obj"].split(".")[-1] for b in breaks if len(b["obj"].split(".")[-1]) > 3})
-
-
-def main(va="9.0.3", vb="9.1.0"):
-    old, _ = load(va); new, _ = load(vb)
-    breaks = []
-    for b in griffe.find_breaking_changes(old, new):
-        try: expl = b.explain(style=griffe.ExplanationStyle.ONE_LINE)
-        except Exception: expl = str(b)
-        breaks.append({"kind": b.kind.value, "obj": b.obj.path, "explain": expl})
-    keys = {"#14591": ["parametriz", "indirect", "fixture"], "#14608": ["conftest", "initial", "addoption"],
-            "#14683": ["rootdir", "conftest", "doctest_namespace"]}
-    touch = {k: [x["explain"] for x in breaks if any(w in x["explain"].lower() for w in ws)] for k, ws in keys.items()}
-    res = {"va": va, "vb": vb, "n_breaking": len(breaks), "breaks": breaks, "keyword_touch": touch}
-    out = PROJECT / "eval" / "baselines" / "griffe.json"
-    out.write_text(json.dumps(res, indent=1))
-    print(json.dumps({"n_breaking": len(breaks), "touch_counts": {k: len(v) for k, v in touch.items()}}, indent=1))
-    for x in breaks: print(" -", x["explain"])
-
-if __name__ == "__main__":
-    main(*sys.argv[1:])

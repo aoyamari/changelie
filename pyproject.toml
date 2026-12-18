@@ -25,3 +25,6 @@ dev = [
 
 [project.scripts]
 changelie = "changelie.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]   # runs/*/probes and eval/ground_truth hold model-written / upstream test files

@@ -93,7 +93,8 @@ A: `_pytest/pytester.py::HookRecorder.matchreport` -> `if not inamepart or iname
 ```
 ```
 [9.2.0] exit=1
-est reports at all!"
+: "
+                "no test reports at all!"
             )
 E           ValueError: could not find test report matching 'test_x[1]': no test reports at all!
 
@@ -209,7 +210,8 @@ A: `_pytest/config/argparsing.py::OptionGroup.addoption` only checks for name co
 ```
 ```
 [9.2.0] exit=1
-raise exception
+/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_execution.py", line 195, in _multicall
+    raise exception
   File "<repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_execution.py", line 147, in _multicall
     res = hook_impl.function(*args)
           ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -245,7 +247,7 @@ src/_pytest/cacheprovider.py, LFPlugin: A `self.lastfailed: dict[str, bool] = co
 
 ```
 [9.1.1] exit=0
-me] - assert 0
+_weird.py::test_foo[name] - assert 0
 ============================== 1 failed in 0.03s ===============================
 
 
@@ -271,6 +273,7 @@ FAILED test_weird.py::test_foo[name] - assert 0
 ```
 ```
 [9.2.0] exit=1
+t_foo[name] - assert 0
 ============================== 1 failed in 0.03s ===============================
 
 
@@ -324,7 +327,7 @@ A: src/_pytest/python_api.py ApproxScalar has no __init__; validation only happe
 ```
 ```
 [9.2.0] exit=1
-d628cb0>
+Mapping object at 0x7d8a8d628cb0>
 x = None
 
     def _approx_scalar(self, x) -> ApproxScalar[Any] | ApproxTimedelta:
@@ -342,7 +345,7 @@ FAILED test_approx_none.py::test_mapping_with_none - TypeError: expected valu...
 1 failed in 0.10s
 
 
-^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: expected value must support abs(...) when relative tolerance is used, got NoneType
 
 <repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/_pytest/approx.py:156: TypeError
@@ -406,7 +409,8 @@ src/_pytest/python.py, Metafunc.parametrize signature: A `(self, argnames, argva
 ```
 ```
 [9.2.0] exit=1
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+args, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 <repo>/.venvs/venv-9.2.0/lib/python3.12/site-packages/pluggy/_manager.py:183: in _hookexec
     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -487,7 +491,8 @@ src/_pytest/pytester.py, HookRecorder.matchreport: A `if not inamepart or inamep
 ```
 ```
 [9.2.0] exit=1
-"no test reports at all!"
+ing {inamepart!r}: "
+                "no test reports at all!"
             )
 E           ValueError: could not find test report matching 'test_x[1]': no test reports at all!
 

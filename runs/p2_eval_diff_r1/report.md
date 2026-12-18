@@ -65,7 +65,8 @@ src/_pytest/hookspec.py: vA defines pytest_collect_file(file_path, path: LEGACY_
 ```
 ```
 [9.1.0] exit=1
-gister(conftestmodule, name=registration_name)
+/python3.12/site-packages/_pytest/config/__init__.py", line 870, in consider_conftest
+    self.register(conftestmodule, name=registration_name)
   File "<repo>/.venvs/venv-9.1.0/lib/python3.12/site-packages/_pytest/config/__init__.py", line 571, in register
     plugin_name = super().register(plugin, name)
                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -215,7 +216,7 @@ Source diff in _pytest/fixtures.py adds the is_node_active check and _raise_tear
 
 ```
 [9.0.3] exit=0
-ixtureDef.finish of <FixtureDef argname='tmp_path' scope='function' baseid=''>>, request=<SubRequest 'tmp_path' for <Function test_it>>)
+s.partial(<bound method FixtureDef.finish of <FixtureDef argname='tmp_path' scope='function' baseid=''>>, request=<SubRequest 'tmp_path' for <Function test_it>>)
 node = <Function test_it>
 
     def addfinalizer(self, finalizer: Callable[[], object], node: Node) -> None:
@@ -236,7 +237,9 @@ ERROR test_teardown_getfixturevalue.py::test_it - AssertionError: (<Function ...
 ```
 ```
 [9.1.0] exit=1
-3/work/test_teardown_getfixturevalue.py:8
+.
+
+<tmp>/probe-99r47k83/work/test_teardown_getfixturevalue.py:8
 =============================== warnings summary ===============================
 test_teardown_getfixturevalue.py::test_it
   <tmp>/probe-99r47k83/work/test_teardown_getfixturevalue.py:6: PytestRemovedIn10Warning: Calling request.getfixturevalue("tmp_path") during teardown is deprecated.
@@ -276,7 +279,8 @@ A: src/_pytest/mark/structures.py::store_mark and src/_pytest/fixtures.py::Fixtu
 ```
 ```
 [9.1.0] exit=1
-________ ERROR collecting test_marked_fixture.py ____________________
+S ====================================
+___________________ ERROR collecting test_marked_fixture.py ____________________
 test_marked_fixture.py:4: in <module>
     @pytest.mark.usefixtures("tmp_path")
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
